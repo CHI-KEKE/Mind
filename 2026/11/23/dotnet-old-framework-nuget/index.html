@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="zh" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>old-framework-nuget | 平屋慢本質</title><meta name="author" content="Yo-Lin"><meta name="copyright" content="Yo-Lin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="專案建置鏈路路徑 1：命令列明確指定 .nuget\NuGet.Config路徑 2：Visual Studio 執行 Rebuild路徑 3：Azure Artifacts Credential Provider指令留存  #article-container .tabs{--nu-purple:#68217a;--nu-deep:#341042;--nu-cyan:#58c8e8;--nu">
+<!DOCTYPE html><html lang="zh" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>old-framework-nuget | 平屋慢本質</title><meta name="author" content="Yo-Lin"><meta name="copyright" content="Yo-Lin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="專案建置鏈路路徑 1：命令列明確指定 .nuget\NuGet.Config路徑 2：Visual Studio 執行 Rebuild路徑 3：Azure Artifacts Credential Provider指令留存  #article-container .tabs{--nu-purple:#68217a;--nu-deep:#341042;--nu-cyan:#58c8e8;--nu-i">
 <meta property="og:type" content="article">
 <meta property="og:title" content="old-framework-nuget">
 <meta property="og:url" content="https://chi-keke.github.io/Mind/2026/11/23/dotnet-old-framework-nuget/">
 <meta property="og:site_name" content="平屋慢本質">
-<meta property="og:description" content="專案建置鏈路路徑 1：命令列明確指定 .nuget\NuGet.Config路徑 2：Visual Studio 執行 Rebuild路徑 3：Azure Artifacts Credential Provider指令留存  #article-container .tabs{--nu-purple:#68217a;--nu-deep:#341042;--nu-cyan:#58c8e8;--nu">
+<meta property="og:description" content="專案建置鏈路路徑 1：命令列明確指定 .nuget\NuGet.Config路徑 2：Visual Studio 執行 Rebuild路徑 3：Azure Artifacts Credential Provider指令留存  #article-container .tabs{--nu-purple:#68217a;--nu-deep:#341042;--nu-cyan:#58c8e8;--nu-i">
 <meta property="og:locale">
 <meta property="og:image" content="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png">
 <meta property="article:published_time" content="2026-11-23T02:15:00.000Z">
@@ -219,161 +219,57 @@
 @media(max-width:740px){ #article-container .tabs .nav-tabs{padding:12px;gap:6px}#article-container .tabs .nav-tabs .tab{font-size:.72rem;padding:8px 10px}#article-container .tabs .tab-item-content{padding:20px!important}#article-container .tabs .tab-item-content>table{display:block;overflow-x:auto} .nu-band{padding:23px 22px}.nu-band:before{right:-66px;opacity:.48}.nu-band:after{right:4px;opacity:.8}.nu-band .nu-title,.nu-band .nu-sub{max-width:92%}.nu-map,.nu-map.two,.nu-branch{grid-template-columns:1fr}.nu-track{gap:7px}.nu-track .nu-stop{flex-basis:125px;min-width:125px}}
 </style>
 <!-- visual:end -->
+
+
 <!-- visual:start -->
-<div class="nu-band">
-<span class="nu-kicker">.NET / RESTORE</span><strong class="nu-title">從
-Rebuild 走到 DLL</strong><span
-class="nu-sub">先找齊套件，編譯才有材料可用。</span>
-</div>
+<div class="nu-band"><span class="nu-kicker">.NET / RESTORE</span><strong class="nu-title">從 Rebuild 走到 DLL</strong><span class="nu-sub">先找齊套件，編譯才有材料可用。</span></div>
 <!-- visual:end -->
-<p>故事從一次再普通不過的 <code>Rebuild</code> 開始。Visual Studio
-收到指令，準備重新建置整個方案，<code>MSBuild</code> 還沒開始編譯，NuGet
-卻先發現一件更急的事，專案要用的套件，電腦裡真的都有嗎？少了套件，後面的編譯連
-DLL 都找不到。</p>
-<p>於是 Visual Studio 內建的 NuGet 功能先接下方案建置事件，嘗試自動
-Restore。NuGet 公開實作中，處理這個事件的元件叫
-<code>SolutionRestoreBuildHandler</code></p>
+
+
+
+<p>故事從一次再普通不過的 <code>Rebuild</code> 開始。Visual Studio 收到指令，準備重新建置整個方案，<code>MSBuild</code> 還沒開始編譯，NuGet 卻先發現一件更急的事，專案要用的套件，電腦裡真的都有嗎？少了套件，後面的編譯連 DLL 都找不到。</p>
+<p>於是 Visual Studio 內建的 NuGet 功能先接下方案建置事件，嘗試自動 Restore。NuGet 公開實作中，處理這個事件的元件叫 <code>SolutionRestoreBuildHandler</code></p>
 <!-- visual:start -->
-<div class="nu-track" role="img"
-aria-label="Rebuild 觸發 NuGet Restore，再由 MSBuild 編譯">
-<div class="nu-stop">
-<span class="nu-orb"></span>Visual Studio<br><code>Rebuild</code>
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span>NuGet<br><code>Restore</code>
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span><code>MSBuild</code><br>編譯
-</div>
-</div>
+<div class="nu-track" role="img" aria-label="Rebuild 觸發 NuGet Restore，再由 MSBuild 編譯"><div class="nu-stop"><span class="nu-orb"></span>Visual Studio<br><code>Rebuild</code></div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span>NuGet<br><code>Restore</code></div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span><code>MSBuild</code><br>編譯</div></div>
 <!-- visual:end -->
-<p>如果不從 Visual Studio 按下
-<code>Rebuild</code>，而是走命令列，同一件事可以直接交給
-<code>NuGet.exe</code></p>
+
+
+
+
+<p>如果不從 Visual Studio 按下 <code>Rebuild</code>，而是走命令列，同一件事可以直接交給 <code>NuGet.exe</code></p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&amp; <span class="string">&#x27;.nuget\NuGet.exe&#x27;</span> restore <span class="string">&#x27;NineYi.Sms.sln&#x27;</span> -PackagesDirectory <span class="string">&#x27;packages&#x27;</span> -ConfigFile <span class="string">&#x27;.nuget\NuGet.Config&#x27;</span> -NonInteractive</span><br></pre></td></tr></table></figure>
-<p>接下來，NuGet 得像查名冊一樣，把「到底缺誰」查清楚。以 SMS
-方案為例，它先翻開 <code>NineYi.Sms.sln</code>，找到方案裡的
-<code>.csproj</code>，再走進各專案的
-<code>packages.config</code>。這份清單寫得很具體：<code>id</code>
-是套件名稱，<code>version</code>
-是<strong>確切版本</strong>，<code>targetFramework</code>
-則記錄套件安裝時對應的目標框架</p>
-<p>例如，<code>CrossLayer\Modules\packages.config</code>
-裡就有這兩筆</p>
+
+<p>接下來，NuGet 得像查名冊一樣，把「到底缺誰」查清楚。以 SMS 方案為例，它先翻開 <code>NineYi.Sms.sln</code>，找到方案裡的 <code>.csproj</code>，再走進各專案的 <code>packages.config</code>。這份清單寫得很具體：<code>id</code> 是套件名稱，<code>version</code> 是<strong>確切版本</strong>，<code>targetFramework</code> 則記錄套件安裝時對應的目標框架</p>
+<p>例如，<code>CrossLayer\Modules\packages.config</code> 裡就有這兩筆</p>
 <figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">package</span> <span class="attr">id</span>=<span class="string">&quot;NineYi.Common.Utility.Ad.Client&quot;</span> <span class="attr">version</span>=<span class="string">&quot;2.2611.306.422&quot;</span> <span class="attr">targetFramework</span>=<span class="string">&quot;net472&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">package</span> <span class="attr">id</span>=<span class="string">&quot;NineYi.Scm.Api.ClientV2&quot;</span> <span class="attr">version</span>=<span class="string">&quot;1.2611.315.1220-alpha&quot;</span> <span class="attr">targetFramework</span>=<span class="string">&quot;net472&quot;</span> /&gt;</span></span><br></pre></td></tr></table></figure>
+
+
+
 <!-- visual:start -->
-<div class="nu-map" role="group" aria-label="三份設定的分工">
-<div class="nu-tile">
-<span
-class="nu-mark">≡</span><strong><code>packages.config</code></strong><small>套件的
-<code>id</code> 與確切 <code>version</code></small>
-</div>
-<div class="nu-tile cyan">
-<span
-class="nu-mark">↗</span><strong><code>NuGet.Config</code></strong><small>來源
-URL 與憑證設定</small>
-</div>
-<div class="nu-tile">
-<span
-class="nu-mark">⌁</span><strong><code>HintPath</code></strong><small>編譯時找到套件中的
-DLL</small>
-</div>
-</div>
+<div class="nu-map" role="group" aria-label="三份設定的分工"><div class="nu-tile"><span class="nu-mark">≡</span><strong><code>packages.config</code></strong><small>套件的 <code>id</code> 與確切 <code>version</code></small></div><div class="nu-tile cyan"><span class="nu-mark">↗</span><strong><code>NuGet.Config</code></strong><small>來源 URL 與憑證設定</small></div><div class="nu-tile"><span class="nu-mark">⌁</span><strong><code>HintPath</code></strong><small>編譯時找到套件中的 DLL</small></div></div>
 <!-- visual:end -->
-<p>注意第二筆那串長長的
-<code>1.2611.315.1220-alpha</code>。它是專案早就在
-<code>packages.config</code> 裡寫好的版本。NuGet 拿著 <code>id</code> 和
-<code>version</code> 檢查本機；真的缺了，才去設定的來源查詢、下載</p>
-<p>知道要找哪個版本，還得知道去哪裡找。這時登場的是
-<code>NuGet.Config</code>，裡面有套件來源的 URL
-和憑證設定。不過，兩種入口拿到的設定未必相同：上面的命令用
-<code>-ConfigFile '.nuget\NuGet.Config'</code> 指定檔案；Visual Studio
-的 <code>Rebuild</code> 則依預設設定階層載入。命令中的
-<code>-PackagesDirectory 'packages'</code>
-還交代了另一件事：找到的套件要放進 <code>packages</code> 資料夾</p>
+
+<p>注意第二筆那串長長的 <code>1.2611.315.1220-alpha</code>。它是專案早就在 <code>packages.config</code> 裡寫好的版本。NuGet 拿著 <code>id</code> 和 <code>version</code> 檢查本機；真的缺了，才去設定的來源查詢、下載</p>
+<p>知道要找哪個版本，還得知道去哪裡找。這時登場的是 <code>NuGet.Config</code>，裡面有套件來源的 URL 和憑證設定。不過，兩種入口拿到的設定未必相同：上面的命令用 <code>-ConfigFile &#39;.nuget\NuGet.Config&#39;</code> 指定檔案；Visual Studio 的 <code>Rebuild</code> 則依預設設定階層載入。命令中的 <code>-PackagesDirectory &#39;packages&#39;</code> 還交代了另一件事：找到的套件要放進 <code>packages</code> 資料夾</p>
 <p>從方案一路追到 DLL，路線長這樣</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">NineYi.Sms.sln</span><br><span class="line">  → CrossLayer\Modules\NineYi.Sms.Modules.csproj</span><br><span class="line">  → CrossLayer\Modules\packages.config（列出套件 <span class="built_in">id</span> 與版本）</span><br><span class="line">  → 依 NuGet.Config 的來源 URL 查找缺少的套件</span><br><span class="line">  → C:\91APP\NineYi.Sms\packages\套件名稱.版本\</span><br><span class="line">  → .csproj 的 HintPath 指向其中的 DLL，供 Build 使用</span><br></pre></td></tr></table></figure>
-<h2 id="套件找回來了dll-藏在哪裡">套件找回來了，DLL 藏在哪裡？</h2>
-<p>套件下載到 <code>packages</code>，事情還沒結束。<code>MSBuild</code>
-不會憑空知道 DLL 藏在哪一層資料夾，它要看 <code>.csproj</code> 裡的
-<code>Reference</code> 和 <code>HintPath</code>。在
-<code>CrossLayer\Modules\NineYi.Sms.Modules.csproj</code> 第 358–360
-行，就能找到 <code>NineYi.Scm.Api.ClientV2</code> 的路標</p>
+
+
+<h2 id="套件找回來了，DLL-藏在哪裡？"><a href="#套件找回來了，DLL-藏在哪裡？" class="headerlink" title="套件找回來了，DLL 藏在哪裡？"></a>套件找回來了，DLL 藏在哪裡？</h2><p>套件下載到 <code>packages</code>，事情還沒結束。<code>MSBuild</code> 不會憑空知道 DLL 藏在哪一層資料夾，它要看 <code>.csproj</code> 裡的 <code>Reference</code> 和 <code>HintPath</code>。在 <code>CrossLayer\Modules\NineYi.Sms.Modules.csproj</code> 第 358–360 行，就能找到 <code>NineYi.Scm.Api.ClientV2</code> 的路標</p>
 <figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">Reference</span> <span class="attr">Include</span>=<span class="string">&quot;NineYi.Scm.Api.Client.V2, Version=1.2611.315.1220, Culture=neutral, processorArchitecture=MSIL&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">HintPath</span>&gt;</span>..\..\packages\NineYi.Scm.Api.ClientV2.1.2611.315.1220-alpha\lib\NineYi.Scm.Api.Client.V2.dll<span class="tag">&lt;/<span class="name">HintPath</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">Reference</span>&gt;</span></span><br></pre></td></tr></table></figure>
-<p>沿著這條 <code>HintPath</code> 走一次，從 <code>.csproj</code> 所在的
-<code>C:\91APP\NineYi.Sms\CrossLayer\Modules</code>
-出發，<code>..\..</code> 先退回方案根目錄，接著進入
-<code>packages</code>，最後抵達
-<code>C:\91APP\NineYi.Sms\packages\NineYi.Scm.Api.ClientV2.1.2611.315.1220-alpha\lib\NineYi.Scm.Api.Client.V2.dll</code>。先前在本機檢查時，這個
-DLL 確實存在</p>
-<p>這也把兩份檔案的工作分清楚了：<code>packages.config</code> 的
-<code>id/version</code> 指定 Restore 要找哪個 <strong>NuGet
-套件</strong>；<code>.csproj</code> 的 <code>Reference/HintPath</code>
-告訴 Build，那個套件裡的 <strong>DLL 究竟放在哪裡</strong></p></div><div class="tab-item-content"><!-- visual:start -->
-<div class="nu-band">
-<span class="nu-kicker">THE
-ROUTE</span><strong class="nu-title">兩個入口，一道驗證關卡</strong><span
-class="nu-sub">啟動方式與憑證來源，是兩個不同問題。</span>
-</div>
+
+<p>沿著這條 <code>HintPath</code> 走一次，從 <code>.csproj</code> 所在的 <code>C:\91APP\NineYi.Sms\CrossLayer\Modules</code> 出發，<code>..\..</code> 先退回方案根目錄，接著進入 <code>packages</code>，最後抵達 <code>C:\91APP\NineYi.Sms\packages\NineYi.Scm.Api.ClientV2.1.2611.315.1220-alpha\lib\NineYi.Scm.Api.Client.V2.dll</code>。先前在本機檢查時，這個 DLL 確實存在</p>
+<p>這也把兩份檔案的工作分清楚了：<code>packages.config</code> 的 <code>id/version</code> 指定 Restore 要找哪個 <strong>NuGet 套件</strong>；<code>.csproj</code> 的 <code>Reference/HintPath</code> 告訴 Build，那個套件裡的 <strong>DLL 究竟放在哪裡</strong></p></div><div class="tab-item-content"><!-- visual:start -->
+<div class="nu-band"><span class="nu-kicker">THE ROUTE</span><strong class="nu-title">兩個入口，一道驗證關卡</strong><span class="nu-sub">啟動方式與憑證來源，是兩個不同問題。</span></div>
 <!-- visual:end -->
-<p>剛才我們已經找到套件和 DLL。現在把鏡頭往回拉，看 NuGet
-走到套件來源前，究竟經過哪些岔路。整段流程有兩個關鍵問題：<strong>誰叫醒了
-Restore？來源要帳密時，又由誰交出憑證？</strong></p>
+
+
+
+<p>剛才我們已經找到套件和 DLL。現在把鏡頭往回拉，看 NuGet 走到套件來源前，究竟經過哪些岔路。整段流程有兩個關鍵問題：<strong>誰叫醒了 Restore？來源要帳密時，又由誰交出憑證？</strong></p>
 <!-- visual:start -->
-<div class="nu-branch" role="group" aria-label="Restore 的兩種入口">
-<div class="nu-lane purple">
-<span class="nu-label">入口
-1</span><strong><code>NuGet.exe</code></strong>
-<p>
-<code>-ConfigFile</code> 指定專案內的設定檔。
-</p>
-</div>
-<div class="nu-lane">
-<span class="nu-label">入口 2</span><strong>Visual Studio
-<code>Rebuild</code></strong>
-<p>
-自動 Restore，依預設設定階層讀取。
-</p>
-</div>
-</div>
-<div class="nu-merge">
-↓　共同讀取方案與 <code>packages.config</code>　↓
-</div>
-<div class="nu-branch" role="group" aria-label="本機套件檢查的兩種結果">
-<div class="nu-lane">
-<span class="nu-label">已有套件</span><strong>直接繼續 Build</strong>
-<p>
-不必向來源請求。
-</p>
-</div>
-<div class="nu-lane purple">
-<span class="nu-label">缺少套件</span><strong>向來源 URL 查詢</strong>
-<p>
-來源若要求驗證，再尋找憑證。
-</p>
-</div>
-</div>
-<div class="nu-merge">
-↓　缺少套件時，來源請求的結果　↓
-</div>
-<div class="nu-branch">
-<div class="nu-lane">
-<span class="nu-label">來源接受</span><strong>取得套件，繼續
-Build</strong>
-<p>
-取得所需版本後，編譯才有 DLL 可用。
-</p>
-</div>
-<div class="nu-lane purple">
-<span class="nu-label">來源回應 401</span><strong>依序尋找憑證</strong>
-<p>
-環境變數、設定檔帳密，最後才可能詢問 Credential Provider。
-</p>
-</div>
-</div>
+<div class="nu-branch" role="group" aria-label="Restore 的兩種入口"><div class="nu-lane purple"><span class="nu-label">入口 1</span><strong><code>NuGet.exe</code></strong><p><code>-ConfigFile</code> 指定專案內的設定檔。</p></div><div class="nu-lane"><span class="nu-label">入口 2</span><strong>Visual Studio <code>Rebuild</code></strong><p>自動 Restore，依預設設定階層讀取。</p></div></div><div class="nu-merge">↓　共同讀取方案與 <code>packages.config</code>　↓</div><div class="nu-branch" role="group" aria-label="本機套件檢查的兩種結果"><div class="nu-lane"><span class="nu-label">已有套件</span><strong>直接繼續 Build</strong><p>不必向來源請求。</p></div><div class="nu-lane purple"><span class="nu-label">缺少套件</span><strong>向來源 URL 查詢</strong><p>來源若要求驗證，再尋找憑證。</p></div></div><div class="nu-merge">↓　缺少套件時，來源請求的結果　↓</div><div class="nu-branch"><div class="nu-lane"><span class="nu-label">來源接受</span><strong>取得套件，繼續 Build</strong><p>取得所需版本後，編譯才有 DLL 可用。</p></div><div class="nu-lane purple"><span class="nu-label">來源回應 401</span><strong>依序尋找憑證</strong><p>環境變數、設定檔帳密，最後才可能詢問 Credential Provider。</p></div></div>
 <!-- visual:end -->
+
 <pre><code class="highlight mermaid">flowchart TD
     A[&quot;準備還原 NineYi.Sms.sln&quot;] --&gt; B&#123;&quot;Restore 從哪裡啟動？&quot;&#125;
     B --&gt;|&quot;NuGet.exe 指定 -ConfigFile&quot;| C[&quot;路徑 1：讀指定的 .nuget/NuGet.Config&quot;]
@@ -393,46 +289,33 @@ Build</strong>
     L --&gt;|&quot;是&quot;| M
     L --&gt;|&quot;否&quot;| N[&quot;401 Unauthorized；Restore 失敗&quot;]
     M --&gt; Z</code></pre>
-<p>圖的上半段是入口，命令列和 Visual Studio
-都會讀方案與套件清單，但取得設定檔的方式不同，下半段才是驗證：套件不在本機、需要向來源請求時，來源才有機會要求帳密。</p>
+
+<p>圖的上半段是入口，命令列和 Visual Studio 都會讀方案與套件清單，但取得設定檔的方式不同，下半段才是驗證：套件不在本機、需要向來源請求時，來源才有機會要求帳密。</p>
 <p>因此，後文雖然稱為「路徑 1、2、3」，它們不是三個互斥選項</p>
-<p><strong>路徑 1、2</strong> 是誰啟動 Restore <strong>路徑 3</strong>
-的 Credential Provider 是驗證時可能登場的憑證插件</p>
-<p>無論從命令列還是 Visual Studio
-進來，都可能走到它，也可能完全用不上，這段路上有幾個容易混在一起的名字，先對好位置</p>
+<p><strong>路徑 1、2</strong> 是誰啟動 Restore<br><strong>路徑 3</strong> 的 Credential Provider 是驗證時可能登場的憑證插件</p>
+<p>無論從命令列還是 Visual Studio 進來，都可能走到它，也可能完全用不上，這段路上有幾個容易混在一起的名字，先對好位置</p>
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr>
 <th>名詞</th>
 <th>在本案例中的意思</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>entry.build.91app.io</code></td>
-<td>公司內部 NuGet 來源的主機名稱。NuGet 會對它底下的
-<code>/repository/...</code> URL 發出 HTTP
-請求，並非只做一次「登入」。</td>
+<td>公司內部 NuGet 來源的主機名稱。NuGet 會對它底下的 <code>/repository/...</code> URL 發出 HTTP 請求，並非只做一次「登入」。</td>
 </tr>
 <tr>
 <td>Package source／feed</td>
-<td>查詢套件中繼資料、版本及下載 <code>.nupkg</code> 的來源
-URL。<code>NineYi.Nuget.Release</code>
-這類名稱則是本機設定使用的識別鍵。</td>
+<td>查詢套件中繼資料、版本及下載 <code>.nupkg</code> 的來源 URL。<code>NineYi.Nuget.Release</code> 這類名稱則是本機設定使用的識別鍵。</td>
 </tr>
 <tr>
 <td><code>NuGet.Config</code></td>
-<td>記載來源名稱、URL、來源帳密與其他 NuGet 選項的 XML
-設定檔。不同啟動方式可能讀到不同檔案。</td>
+<td>記載來源名稱、URL、來源帳密與其他 NuGet 選項的 XML 設定檔。不同啟動方式可能讀到不同檔案。</td>
 </tr>
 <tr>
 <td>HTTP 401</td>
-<td>套件來源要求驗證或拒絕目前的憑證。第一次未帶憑證的請求收到
-401，可能只是正常的驗證挑戰；重試後仍被拒絕，Restore 才會失敗。</td>
+<td>套件來源要求驗證或拒絕目前的憑證。第一次未帶憑證的請求收到 401，可能只是正常的驗證挑戰；重試後仍被拒絕，Restore 才會失敗。</td>
 </tr>
 <tr>
 <td>HTTP 407</td>
@@ -440,20 +323,11 @@ URL。<code>NineYi.Nuget.Release</code>
 </tr>
 <tr>
 <td><code>-NonInteractive</code></td>
-<td>Restore
-不停下來等待使用者輸入；設定檔、環境變數或能以非互動方式工作的 Provider
-仍可交出憑證。</td>
+<td>Restore 不停下來等待使用者輸入；設定檔、環境變數或能以非互動方式工作的 Provider 仍可交出憑證。</td>
 </tr>
-</tbody>
-</table>
-<p>收到 401 時，可以把它想成來源在門口問：「憑證呢？」NuGet
-不是立刻放棄，而是按順序查看三個地方</p>
+</tbody></table>
+<p>收到 401 時，可以把它想成來源在門口問：「憑證呢？」NuGet 不是立刻放棄，而是按順序查看三個地方</p>
 <table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr>
 <th>順序</th>
@@ -461,8 +335,7 @@ URL。<code>NineYi.Nuget.Release</code>
 <th>對應條件</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>1</td>
 <td><code>NuGetPackageSourceCredentials_{來源名稱}</code> 環境變數</td>
 <td>名稱要與已載入的 package source key 相符。</td>
@@ -477,148 +350,74 @@ URL。<code>NineYi.Nuget.Release</code>
 <td>Credential Provider</td>
 <td>前面沒有取得可用憑證時，詢問能處理該來源的插件。</td>
 </tr>
-</tbody>
-</table>
-<p>第一次 401 只是問說 <strong>帶著憑證重試後仍被拒絕</strong>，才是這次
-Restore 真正走不下去的訊號</p></div><div class="tab-item-content"><!-- visual:start -->
-<div class="nu-band">
-<span class="nu-kicker">PATH 01 /
-CLI</span><strong class="nu-title">這條路，設定檔由命令指定</strong><span
-class="nu-sub">一行指令把方案、來源、位置與互動方式說清楚。</span>
-</div>
+</tbody></table>
+<p>第一次 401 只是問說 <strong>帶著憑證重試後仍被拒絕</strong>，才是這次 Restore 真正走不下去的訊號</p></div><div class="tab-item-content"><!-- visual:start -->
+<div class="nu-band"><span class="nu-kicker">PATH 01 / CLI</span><strong class="nu-title">這條路，設定檔由命令指定</strong><span class="nu-sub">一行指令把方案、來源、位置與互動方式說清楚。</span></div>
 <!-- visual:end -->
-<p>這次不按 Visual Studio 的 <code>Rebuild</code>，而是在
-<code>C:\91APP\NineYi.Sms</code>
-親自下指令。命令看起來很長，其實是在把幾件事交代清楚：<strong>照哪份方案找套件、用哪份設定找來源、下載後放哪裡，以及過程中能不能停下來問帳密。</strong></p>
+
+
+
+<p>這次不按 Visual Studio 的 <code>Rebuild</code>，而是在 <code>C:\91APP\NineYi.Sms</code> 親自下指令。命令看起來很長，其實是在把幾件事交代清楚：<strong>照哪份方案找套件、用哪份設定找來源、下載後放哪裡，以及過程中能不能停下來問帳密。</strong></p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&amp; <span class="string">&#x27;.nuget\NuGet.exe&#x27;</span> restore <span class="string">&#x27;NineYi.Sms.sln&#x27;</span> -PackagesDirectory <span class="string">&#x27;packages&#x27;</span> -ConfigFile <span class="string">&#x27;.nuget\NuGet.Config&#x27;</span> -NonInteractive</span><br></pre></td></tr></table></figure>
+
+
 <p>拆開看，每一段都有工作</p>
 <!-- visual:start -->
-<div class="nu-track" role="img"
-aria-label="命令列 Restore 依方案、設定檔與套件目錄執行">
-<div class="nu-stop">
-<span class="nu-orb"></span><code>NuGet.exe</code>
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span><code>.sln</code>
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span><code>NuGet.Config</code>
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span><code>packages</code>
-</div>
-</div>
+<div class="nu-track" role="img" aria-label="命令列 Restore 依方案、設定檔與套件目錄執行"><div class="nu-stop"><span class="nu-orb"></span><code>NuGet.exe</code></div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span><code>.sln</code></div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span><code>NuGet.Config</code></div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span><code>packages</code></div></div>
 <!-- visual:end -->
+
+
+
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr>
 <th>命令片段</th>
 <th>交代給 NuGet 的事</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>.nuget\NuGet.exe</code></td>
 <td>使用方案附帶的 NuGet 命令列工具。</td>
 </tr>
 <tr>
-<td><code>restore 'NineYi.Sms.sln'</code></td>
+<td><code>restore &#39;NineYi.Sms.sln&#39;</code></td>
 <td>從這份方案出發，還原其中專案需要的套件。</td>
 </tr>
 <tr>
-<td><code>-PackagesDirectory 'packages'</code></td>
-<td>把 <code>packages.config</code> 專案的套件放進 SMS 方案的
-<code>packages</code> 目錄。</td>
+<td><code>-PackagesDirectory &#39;packages&#39;</code></td>
+<td>把 <code>packages.config</code> 專案的套件放進 SMS 方案的 <code>packages</code> 目錄。</td>
 </tr>
 <tr>
-<td><code>-ConfigFile '.nuget\NuGet.Config'</code></td>
-<td><strong>只讀指定檔案中的設定</strong>，不合併使用者或上層資料夾的
-<code>NuGet.Config</code>。</td>
+<td><code>-ConfigFile &#39;.nuget\NuGet.Config&#39;</code></td>
+<td><strong>只讀指定檔案中的設定</strong>，不合併使用者或上層資料夾的 <code>NuGet.Config</code>。</td>
 </tr>
 <tr>
 <td><code>-NonInteractive</code></td>
 <td>執行途中不等待使用者輸入帳密。</td>
 </tr>
-</tbody>
-</table>
-<h2 id="指令送出後nuget-做了什麼">指令送出後，NuGet 做了什麼？</h2>
-<ol type="1">
-<li><strong>先查名單。</strong> NuGet 打開
-<code>NineYi.Sms.sln</code>，找到方案裡的專案，再讀各專案的
-<code>packages.config</code>。其中的 <code>id</code> 和
-<code>version</code> 已把套件名稱與確切版本寫明，NuGet 不必猜。</li>
-<li><strong>再找地址。</strong> 因為命令帶了
-<code>-ConfigFile</code>，NuGet 只載入
-<code>C:\91APP\NineYi.Sms\.nuget\NuGet.Config</code>。這份檔案列有
-<code>NineYi.Nuget.Release</code>、<code>NineYi.Nuget.Develop</code>、<code>NineYi.Nuget.Group</code>
-三個來源。</li>
-<li><strong>先看手邊有沒有。</strong> NuGet
-檢查本機套件與快取；需要向來源查詢時，才對相應的
-<code>entry.build.91app.io/repository/...</code> URL 發送 HTTP
-請求。</li>
-<li><strong>遇到驗證，再拿憑證。</strong> 若來源要求驗證，NuGet 依前一個
-tab 的順序尋找憑證。這次指定的設定檔裡已有來源帳密，不需要把 Credential
-Provider 當成成功的理由。</li>
-<li><strong>套件到位，Restore 收工。</strong> 來源接受請求後，NuGet
-取得缺少的套件，放進 <code>packages</code>。接下來，Build 才能沿著
-<code>.csproj</code> 的 <code>HintPath</code> 找到 DLL。</li>
+</tbody></table>
+<h2 id="指令送出後，NuGet-做了什麼？"><a href="#指令送出後，NuGet-做了什麼？" class="headerlink" title="指令送出後，NuGet 做了什麼？"></a>指令送出後，NuGet 做了什麼？</h2><ol>
+<li><strong>先查名單。</strong> NuGet 打開 <code>NineYi.Sms.sln</code>，找到方案裡的專案，再讀各專案的 <code>packages.config</code>。其中的 <code>id</code> 和 <code>version</code> 已把套件名稱與確切版本寫明，NuGet 不必猜。</li>
+<li><strong>再找地址。</strong> 因為命令帶了 <code>-ConfigFile</code>，NuGet 只載入 <code>C:\91APP\NineYi.Sms\.nuget\NuGet.Config</code>。這份檔案列有 <code>NineYi.Nuget.Release</code>、<code>NineYi.Nuget.Develop</code>、<code>NineYi.Nuget.Group</code> 三個來源。</li>
+<li><strong>先看手邊有沒有。</strong> NuGet 檢查本機套件與快取；需要向來源查詢時，才對相應的 <code>entry.build.91app.io/repository/...</code> URL 發送 HTTP 請求。</li>
+<li><strong>遇到驗證，再拿憑證。</strong> 若來源要求驗證，NuGet 依前一個 tab 的順序尋找憑證。這次指定的設定檔裡已有來源帳密，不需要把 Credential Provider 當成成功的理由。</li>
+<li><strong>套件到位，Restore 收工。</strong> 來源接受請求後，NuGet 取得缺少的套件，放進 <code>packages</code>。接下來，Build 才能沿著 <code>.csproj</code> 的 <code>HintPath</code> 找到 DLL。</li>
 </ol></div><div class="tab-item-content"><!-- visual:start -->
-<div class="nu-band">
-<span class="nu-kicker">PATH 02 / VISUAL
-STUDIO</span><strong class="nu-title">VS Restore
-走哪份設定？</strong><span class="nu-sub">Solution Item
-看得見，不代表預設搜尋會讀到。</span>
-</div>
+<div class="nu-band"><span class="nu-kicker">PATH 02 / VISUAL STUDIO</span><strong class="nu-title">VS Restore 走哪份設定？</strong><span class="nu-sub">Solution Item 看得見，不代表預設搜尋會讀到。</span></div>
 <!-- visual:end -->
-<p>同樣是還原套件，換成 Visual Studio 按下
-<code>Rebuild</code>，走的卻不是上一個 tab 那條命令。開啟
-<code>NineYi.Sms.sln</code> 後，VS 發現缺少套件，就會先觸發 NuGet 自動
-Restore，再讓建置繼續。</p>
-<p>它<strong>不會把命令列的 <code>-ConfigFile</code>
-偷偷帶進來</strong>。入口換了，NuGet 手上的設定檔也可能跟著換。</p>
-<h2 id="那份-nuget.configvs-真的會讀嗎">那份
-<code>NuGet.Config</code>，VS 真的會讀嗎？</h2>
-<p>命令列有 <code>-ConfigFile</code>，等於指定「就看這一份」。VS
-沒有這個參數時，NuGet
-依設定階層尋找：電腦層級、使用者層級，以及從磁碟根目錄一路到方案目錄的
-<code>NuGet.Config</code>。越靠近方案的同名設定可以覆蓋上層設定，來源清單也可能合併。</p>
-<p>這裡藏著一個容易漏看的轉折：從 NuGet 3.4 起，檔案放在方案底下的
-<code>.nuget</code>
-目錄，<strong>不會因此自動成為方案層級設定</strong>。<code>NineYi.Sms.sln</code>
-雖然把 <code>.nuget\NuGet.Config</code> 列為 Solution
-Item，那只代表它會出現在方案裡；看得到檔案，不等於 Restore 會讀它。</p>
+
+
+
+<p>同樣是還原套件，換成 Visual Studio 按下 <code>Rebuild</code>，走的卻不是上一個 tab 那條命令。開啟 <code>NineYi.Sms.sln</code> 後，VS 發現缺少套件，就會先觸發 NuGet 自動 Restore，再讓建置繼續。</p>
+<p>它<strong>不會把命令列的 <code>-ConfigFile</code> 偷偷帶進來</strong>。入口換了，NuGet 手上的設定檔也可能跟著換。</p>
+<h2 id="那份-NuGet-Config，VS-真的會讀嗎？"><a href="#那份-NuGet-Config，VS-真的會讀嗎？" class="headerlink" title="那份 NuGet.Config，VS 真的會讀嗎？"></a>那份 <code>NuGet.Config</code>，VS 真的會讀嗎？</h2><p>命令列有 <code>-ConfigFile</code>，等於指定「就看這一份」。VS 沒有這個參數時，NuGet 依設定階層尋找：電腦層級、使用者層級，以及從磁碟根目錄一路到方案目錄的 <code>NuGet.Config</code>。越靠近方案的同名設定可以覆蓋上層設定，來源清單也可能合併。</p>
+<p>這裡藏著一個容易漏看的轉折：從 NuGet 3.4 起，檔案放在方案底下的 <code>.nuget</code> 目錄，<strong>不會因此自動成為方案層級設定</strong>。<code>NineYi.Sms.sln</code> 雖然把 <code>.nuget\NuGet.Config</code> 列為 Solution Item，那只代表它會出現在方案裡；看得到檔案，不等於 Restore 會讀它。</p>
 <!-- visual:start -->
-<div class="nu-ladder" role="img"
-aria-label="Visual Studio 依設定階層搜尋 NuGet.Config">
-<div class="nu-rung">
-<strong>電腦層級</strong>　<code>C:.Config</code>
-</div>
-<div class="nu-rung">
-<strong>使用者層級</strong>　<code>%APPDATA%.Config</code>
-</div>
-<div class="nu-rung">
-<strong>上層到方案根目錄</strong>　越靠近方案的同名設定可以覆蓋上層。
-</div>
-<div class="nu-rung muted">
-<strong><code>.nuget.Config</code></strong>　不會只因列為 Solution Item
-就自動載入。
-</div>
-</div>
+<div class="nu-ladder" role="img" aria-label="Visual Studio 依設定階層搜尋 NuGet.Config"><div class="nu-rung"><strong>電腦層級</strong>　<code>C:\NuGet.Config</code></div><div class="nu-rung"><strong>使用者層級</strong>　<code>%APPDATA%\NuGet\NuGet.Config</code></div><div class="nu-rung"><strong>上層到方案根目錄</strong>　越靠近方案的同名設定可以覆蓋上層。</div><div class="nu-rung muted"><strong><code>.nuget\NuGet.Config</code></strong>　不會只因列為 Solution Item 就自動載入。</div></div>
 <!-- visual:end -->
+
 <p>先前本機檢查時，各處設定長這樣</p>
 <table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr>
 <th>位置</th>
@@ -626,12 +425,10 @@ aria-label="Visual Studio 依設定階層搜尋 NuGet.Config">
 <th>對 VS 預設 Restore 的意義</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>C:\91APP\NineYi.Sms\.nuget\NuGet.Config</code></td>
 <td><code>NineYi.Nuget.*</code> 三個私有來源及帳密</td>
-<td>命令列指定 <code>-ConfigFile</code> 會用到；預設搜尋不會只因它位於
-<code>.nuget</code> 子目錄就載入。</td>
+<td>命令列指定 <code>-ConfigFile</code> 會用到；預設搜尋不會只因它位於 <code>.nuget</code> 子目錄就載入。</td>
 </tr>
 <tr>
 <td><code>C:\91APP\NineYi.Sms\NuGet.Config</code></td>
@@ -646,22 +443,11 @@ aria-label="Visual Studio 依設定階層搜尋 NuGet.Config">
 <tr>
 <td><code>%APPDATA%\NuGet\NuGet.Config</code></td>
 <td><code>Nine1.Nuget.*</code> 三個私有來源及帳密</td>
-<td>依預設搜尋規則，VS 的 Restore
-應會讀取這份使用者設定。這是根據設定推得的路徑，不是這次實測的 VS
-Restore 紀錄。</td>
+<td>依預設搜尋規則，VS 的 Restore 應會讀取這份使用者設定。這是根據設定推得的路徑，不是這次實測的 VS Restore 紀錄。</td>
 </tr>
-</tbody>
-</table>
-<p>兩份私有來源設定看起來相似，細看卻不是同一份。本機比對過
-Release、Develop、Group
-的帳號與密碼內容，兩邊一致；本文不記錄密碼。但來源 key 不同，Group 的
-URL 也不同：</p>
+</tbody></table>
+<p>兩份私有來源設定看起來相似，細看卻不是同一份。本機比對過 Release、Develop、Group 的帳號與密碼內容，兩邊一致；本文不記錄密碼。但來源 key 不同，Group 的 URL 也不同：</p>
 <table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr>
 <th>類別</th>
@@ -669,8 +455,7 @@ URL 也不同：</p>
 <th>使用者層級檔案</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>Release key</td>
 <td><code>NineYi.Nuget.Release</code></td>
 <td><code>Nine1.Nuget.Release</code></td>
@@ -685,164 +470,78 @@ URL 也不同：</p>
 <td><code>/repository/nineyi-release-nuget/index.json</code></td>
 <td><code>/repository/nineyi-release-nuget-hosted/index.json</code></td>
 </tr>
-</tbody>
-</table>
-<p>所以，「命令列 Restore 成功」不能直接當成「VS
-一定讀了同一份設定檔」的證據。兩邊入口不同，來源 key 與 Group URL
-也確實不同。</p>
-<h2 id="vs-什麼時候會跳出帳密視窗">VS 什麼時候會跳出帳密視窗？</h2>
-<p>若來源要求驗證，VS 的 NuGet 驗證服務可能先從設定檔取憑證，再向 VS 的
-Credential Provider 或跨平台 NuGet
-插件詢問。若仍拿不到可用憑證，才可能出現基本驗證視窗。視窗何時出現、插件何時被呼叫，會隨
-VS 與 NuGet 版本而變；這裡不能把某一次彈窗當成所有版本的固定流程。</p></div><div class="tab-item-content"><!-- visual:start -->
-<div class="nu-band">
-<span class="nu-kicker">PATH 03 /
-CREDENTIALS</span><strong class="nu-title">Provider
-交的是憑證</strong><span
-class="nu-sub">只有來源需要驗證，前面又沒有可用憑證時，插件才可能登場。</span>
-</div>
+</tbody></table>
+<p>所以，「命令列 Restore 成功」不能直接當成「VS 一定讀了同一份設定檔」的證據。兩邊入口不同，來源 key 與 Group URL 也確實不同。</p>
+<h2 id="VS-什麼時候會跳出帳密視窗？"><a href="#VS-什麼時候會跳出帳密視窗？" class="headerlink" title="VS 什麼時候會跳出帳密視窗？"></a>VS 什麼時候會跳出帳密視窗？</h2><p>若來源要求驗證，VS 的 NuGet 驗證服務可能先從設定檔取憑證，再向 VS 的 Credential Provider 或跨平台 NuGet 插件詢問。若仍拿不到可用憑證，才可能出現基本驗證視窗。視窗何時出現、插件何時被呼叫，會隨 VS 與 NuGet 版本而變；這裡不能把某一次彈窗當成所有版本的固定流程。</p></div><div class="tab-item-content"><!-- visual:start -->
+<div class="nu-band"><span class="nu-kicker">PATH 03 / CREDENTIALS</span><strong class="nu-title">Provider 交的是憑證</strong><span class="nu-sub">只有來源需要驗證，前面又沒有可用憑證時，插件才可能登場。</span></div>
 <!-- visual:end -->
-<p>最後來看那位常被誤認成「第三個套件來源」的角色：Credential
-Provider。它其實<strong>不提供套件，只提供憑證</strong>。</p>
-<p>NuGet
-要向受保護的來源拿套件，前面又沒有取得可用帳密時，才可能問插件：「這個來源
-URL 該用哪組憑證？」插件回答後，重試請求的仍是 NuGet。</p>
-<p>公司文件使用 Microsoft 的 Azure Artifacts Credential
-Provider，並要求安裝支援 .NET Framework
-工具的版本（<code>-AddNetfx</code>），因為 SMS 使用的
-<code>NuGet.exe</code> 需要這種支援。文件還要求設定使用者環境變數
-<code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code>，以 JSON 列出來源
-endpoint、username 和 password。這份資料是交給 <strong>Provider</strong>
-查的，不是 NuGet 自己讀取的來源專用環境變數。</p>
+
+
+
+<p>最後來看那位常被誤認成「第三個套件來源」的角色：Credential Provider。它其實<strong>不提供套件，只提供憑證</strong>。</p>
+<p>NuGet 要向受保護的來源拿套件，前面又沒有取得可用帳密時，才可能問插件：「這個來源 URL 該用哪組憑證？」插件回答後，重試請求的仍是 NuGet。</p>
+<p>公司文件使用 Microsoft 的 Azure Artifacts Credential Provider，並要求安裝支援 .NET Framework 工具的版本（<code>-AddNetfx</code>），因為 SMS 使用的 <code>NuGet.exe</code> 需要這種支援。文件還要求設定使用者環境變數 <code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code>，以 JSON 列出來源 endpoint、username 和 password。這份資料是交給 <strong>Provider</strong> 查的，不是 NuGet 自己讀取的來源專用環境變數。</p>
 <p>兩個名字很像，讀取它們的角色卻不同：</p>
 <!-- visual:start -->
-<div class="nu-branch" role="group"
-aria-label="兩種環境變數由不同元件讀取">
-<div class="nu-lane purple">
-<span class="nu-label">NUGET
-原生</span><strong><code>NuGetPackageSourceCredentials_*</code></strong>
-<p>
-NuGet 依來源 key 取得憑證。
-</p>
-</div>
-<div class="nu-lane">
-<span class="nu-label">PROVIDER
-輸入</span><strong><code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code></strong>
-<p>
-Provider 依 endpoint 找對應憑證。
-</p>
-</div>
-</div>
+<div class="nu-branch" role="group" aria-label="兩種環境變數由不同元件讀取"><div class="nu-lane purple"><span class="nu-label">NUGET 原生</span><strong><code>NuGetPackageSourceCredentials_*</code></strong><p>NuGet 依來源 key 取得憑證。</p></div><div class="nu-lane"><span class="nu-label">PROVIDER 輸入</span><strong><code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code></strong><p>Provider 依 endpoint 找對應憑證。</p></div></div>
 <!-- visual:end -->
+
+
+
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
 <tr>
 <th>環境變數</th>
 <th>誰使用它</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>NuGetPackageSourceCredentials_{來源名稱}</code></td>
 <td>NuGet 原生的來源憑證機制，名稱要對上已載入的來源 key。</td>
 </tr>
 <tr>
 <td><code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code></td>
-<td>Azure Artifacts Credential Provider 讀取的 endpoint
-與憑證對應表。</td>
+<td>Azure Artifacts Credential Provider 讀取的 endpoint 與憑證對應表。</td>
 </tr>
-</tbody>
-</table>
-<p>Microsoft Provider 現在把
-<code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code>
-視為舊名稱，偏好的新名稱是
-<code>ARTIFACTS_CREDENTIALPROVIDER_EXTERNAL_FEED_ENDPOINTS</code>；公司文件沿用的舊名稱仍受支援。</p>
-<h2 id="provider-真正登場時順序是什麼">Provider
-真正登場時，順序是什麼？</h2>
-<!-- visual:start -->
-<div class="nu-track" role="img"
-aria-label="NuGet 向來源請求，Provider 回傳憑證，NuGet 重試">
-<div class="nu-stop">
-<span class="nu-orb"></span>NuGet<br>請求來源
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span>來源<br><code>401</code>
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span>Provider<br>交付憑證
-</div>
-<span class="nu-arr">→</span>
-<div class="nu-stop">
-<span class="nu-orb"></span>NuGet<br>重試
-</div>
-</div>
+</tbody></table>
+<p>Microsoft Provider 現在把 <code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code> 視為舊名稱，偏好的新名稱是 <code>ARTIFACTS_CREDENTIALPROVIDER_EXTERNAL_FEED_ENDPOINTS</code>；公司文件沿用的舊名稱仍受支援。</p>
+<h2 id="Provider-真正登場時，順序是什麼？"><a href="#Provider-真正登場時，順序是什麼？" class="headerlink" title="Provider 真正登場時，順序是什麼？"></a>Provider 真正登場時，順序是什麼？</h2><!-- visual:start -->
+<div class="nu-track" role="img" aria-label="NuGet 向來源請求，Provider 回傳憑證，NuGet 重試"><div class="nu-stop"><span class="nu-orb"></span>NuGet<br>請求來源</div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span>來源<br><code>401</code></div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span>Provider<br>交付憑證</div><span class="nu-arr">→</span><div class="nu-stop"><span class="nu-orb"></span>NuGet<br>重試</div></div>
 <!-- visual:end -->
-<ol type="1">
-<li>NuGet 從已載入的 <code>NuGet.Config</code> 找到來源
-URL，向來源查詢或下載套件。</li>
+
+
+
+<ol>
+<li>NuGet 從已載入的 <code>NuGet.Config</code> 找到來源 URL，向來源查詢或下載套件。</li>
 <li>來源要求驗證時，NuGet 先查來源專用環境變數與設定檔帳密。</li>
-<li>前面沒有取得可用憑證，才輪到 Provider。NuGet
-呼叫插件，告訴它正在存取哪個來源 URL。</li>
-<li>Provider 從 <code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code> 的
-endpoint 對應表找憑證，再交回 NuGet。</li>
-<li>NuGet 帶著憑證重試。來源接受，Restore
-才能繼續；仍拒絕，就可能再次看到 401。</li>
+<li>前面沒有取得可用憑證，才輪到 Provider。NuGet 呼叫插件，告訴它正在存取哪個來源 URL。</li>
+<li>Provider 從 <code>VSS_NUGET_EXTERNAL_FEED_ENDPOINTS</code> 的 endpoint 對應表找憑證，再交回 NuGet。</li>
+<li>NuGet 帶著憑證重試。來源接受，Restore 才能繼續；仍拒絕，就可能再次看到 401。</li>
 </ol>
-<p>因此，<code>-NonInteractive</code> 不會擋住 Provider
-使用<strong>事先提供</strong>的環境變數憑證；它擋的是執行途中需要人當場操作的互動登入。如果
-endpoint 對不上、沒有憑證，或憑證被來源拒絕，光安裝 Provider 並不會讓
-Restore 自動成功。</p></div><div class="tab-item-content"><!-- visual:start -->
-<div class="nu-band">
-<span class="nu-kicker">REFERENCE /
-COMMANDS</span><strong class="nu-title">需要回頭操作時，從這裡查</strong><span
-class="nu-sub">設定憑證、確認來源、移除舊來源，再加入新的來源。</span>
-</div>
+<p>因此，<code>-NonInteractive</code> 不會擋住 Provider 使用<strong>事先提供</strong>的環境變數憑證；它擋的是執行途中需要人當場操作的互動登入。如果 endpoint 對不上、沒有憑證，或憑證被來源拒絕，光安裝 Provider 並不會讓 Restore 自動成功。</p></div><div class="tab-item-content"><!-- visual:start -->
+<div class="nu-band"><span class="nu-kicker">REFERENCE / COMMANDS</span><strong class="nu-title">需要回頭操作時，從這裡查</strong><span class="nu-sub">設定憑證、確認來源、移除舊來源，再加入新的來源。</span></div>
 <!-- visual:end -->
-<p>這裡留存公司環境使用過的指令。先確認目前載入的來源名稱，再依實際需要調整；下方的
-<code>[name]</code>、<code>[password]</code> 是待填入的值。</p>
-<h2 id="來源憑證設定">來源憑證設定</h2>
-<p><code>NuGet.Config</code> 的來源帳密節點可寫成下列
-XML。來源名稱必須與 <code>packageSources</code> 裡的 key 相同。</p>
+
+<p>這裡留存公司環境使用過的指令。先確認目前載入的來源名稱，再依實際需要調整；下方的 <code>[name]</code>、<code>[password]</code> 是待填入的值。</p>
+<h2 id="來源憑證設定"><a href="#來源憑證設定" class="headerlink" title="來源憑證設定"></a>來源憑證設定</h2><p><code>NuGet.Config</code> 的來源帳密節點可寫成下列 XML。來源名稱必須與 <code>packageSources</code> 裡的 key 相同。</p>
 <figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">packageSourceCredentials</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">Nine1.Nuget.Release</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">add</span> <span class="attr">key</span>=<span class="string">&quot;Username&quot;</span> <span class="attr">value</span>=<span class="string">&quot;&quot;</span> /&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">add</span> <span class="attr">key</span>=<span class="string">&quot;Password&quot;</span> <span class="attr">value</span>=<span class="string">&quot;&quot;</span> /&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">Nine1.Nuget.Release</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">packageSourceCredentials</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
 <!-- visual:start -->
-<div class="nu-map">
-<div class="nu-tile">
-<span class="nu-mark">1</span><strong>先查</strong><small><code>dotnet
-nuget list source</code></small>
-</div>
-<div class="nu-tile cyan">
-<span
-class="nu-mark">2</span><strong>再移除</strong><small>依名稱移除需要重設的來源。</small>
-</div>
-<div class="nu-tile">
-<span class="nu-mark">3</span><strong>最後加入</strong><small>指定
-URL、來源名稱與憑證。</small>
-</div>
-</div>
+<div class="nu-map"><div class="nu-tile"><span class="nu-mark">1</span><strong>先查</strong><small><code>dotnet nuget list source</code></small></div><div class="nu-tile cyan"><span class="nu-mark">2</span><strong>再移除</strong><small>依名稱移除需要重設的來源。</small></div><div class="nu-tile"><span class="nu-mark">3</span><strong>最後加入</strong><small>指定 URL、來源名稱與憑證。</small></div></div>
 <!-- visual:end -->
-<h2 id="查詢與移除來源">查詢與移除來源</h2>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">dotnet nuget list source</span><br><span class="line">dotnet nuget remove source Nine1.Nuget.Develop</span><br><span class="line">dotnet nuget remove source Nine1.Nuget.Release</span><br><span class="line">dotnet nuget remove source Nine1.Nuget.Group</span><br></pre></td></tr></table></figure>
-<h2 id="了解專案讀取來源">了解專案讀取來源</h2>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dotnet nuget config paths</span><br><span class="line"></span><br><span class="line">dotnet nuget list source <span class="literal">--format</span> detailed</span><br></pre></td></tr></table></figure>
-<h3 id="指定設定檔">指定設定檔</h3>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dotnet restore src/Nine1.Scm.Web.Api.sln <span class="literal">--configfile</span> <span class="string">&quot;C:\Users\Allen Lin\AppData\Roaming\NuGet\NuGet.Config&quot;</span></span><br></pre></td></tr></table></figure>
-<h2 id="重新加入來源">重新加入來源</h2>
-<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dotnet nuget add source https://entry.build.<span class="number">91</span>app.io/repository/nineyi<span class="literal">-develop-nuget-hosted</span>/ <span class="literal">--name</span> Nine1.Nuget.Develop <span class="literal">--username</span> [<span class="type">name</span>] <span class="literal">--password</span> [<span class="type">password</span>] <span class="literal">--store-password-in-clear-text</span></span><br><span class="line">dotnet nuget add source https://entry.build.<span class="number">91</span>app.io/repository/nineyi<span class="literal">-release-nuget-hosted</span>/ <span class="literal">--name</span> Nine1.Nuget.Release <span class="literal">--username</span> [<span class="type">name</span>] <span class="literal">--password</span> [<span class="type">password</span>] <span class="literal">--store-password-in-clear-text</span></span><br><span class="line">dotnet nuget add source https://entry.build.<span class="number">91</span>app.io/repository/nineyi<span class="literal">-release-nuget-hosted</span>/index.json <span class="literal">--name</span> Nine1.Nuget.Group <span class="literal">--username</span> [<span class="type">name</span>] <span class="literal">--password</span> [<span class="type">password</span>] <span class="literal">--store-password-in-clear-text</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="查詢與移除來源"><a href="#查詢與移除來源" class="headerlink" title="查詢與移除來源"></a>查詢與移除來源</h2><figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">dotnet nuget list source</span><br><span class="line">dotnet nuget remove source Nine1.Nuget.Develop</span><br><span class="line">dotnet nuget remove source Nine1.Nuget.Release</span><br><span class="line">dotnet nuget remove source Nine1.Nuget.Group</span><br></pre></td></tr></table></figure>
+
+<h2 id="了解專案讀取來源"><a href="#了解專案讀取來源" class="headerlink" title="了解專案讀取來源"></a>了解專案讀取來源</h2><figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dotnet nuget config paths</span><br><span class="line"></span><br><span class="line">dotnet nuget list source <span class="literal">--format</span> detailed</span><br></pre></td></tr></table></figure>
+
+<h3 id="指定設定檔"><a href="#指定設定檔" class="headerlink" title="指定設定檔"></a>指定設定檔</h3><figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dotnet restore src/Nine1.Scm.Web.Api.sln <span class="literal">--configfile</span> <span class="string">&quot;C:\Users\Allen Lin\AppData\Roaming\NuGet\NuGet.Config&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="重新加入來源"><a href="#重新加入來源" class="headerlink" title="重新加入來源"></a>重新加入來源</h2><figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dotnet nuget add source https://entry.build.<span class="number">91</span>app.io/repository/nineyi<span class="literal">-develop-nuget-hosted</span>/ <span class="literal">--name</span> Nine1.Nuget.Develop <span class="literal">--username</span> [<span class="type">name</span>] <span class="literal">--password</span> [<span class="type">password</span>] <span class="literal">--store-password-in-clear-text</span></span><br><span class="line">dotnet nuget add source https://entry.build.<span class="number">91</span>app.io/repository/nineyi<span class="literal">-release-nuget-hosted</span>/ <span class="literal">--name</span> Nine1.Nuget.Release <span class="literal">--username</span> [<span class="type">name</span>] <span class="literal">--password</span> [<span class="type">password</span>] <span class="literal">--store-password-in-clear-text</span></span><br><span class="line">dotnet nuget add source https://entry.build.<span class="number">91</span>app.io/repository/nineyi<span class="literal">-release-nuget-hosted</span>/index.json <span class="literal">--name</span> Nine1.Nuget.Group <span class="literal">--username</span> [<span class="type">name</span>] <span class="literal">--password</span> [<span class="type">password</span>] <span class="literal">--store-password-in-clear-text</span></span><br></pre></td></tr></table></figure>
+
 <!-- visual:start -->
-<div class="nu-tip warning">
-<strong>執行前核對：</strong><code>–store-password-in-clear-text</code>
-會以明文方式儲存密碼；來源 URL、來源名稱與憑證都應以實際環境為準。
-</div>
+<div class="nu-tip warning"><strong>執行前核對：</strong><code>--store-password-in-clear-text</code> 會以明文方式儲存密碼；來源 URL、來源名稱與憑證都應以實際環境為準。</div>
 <!-- visual:end --></div></div><div class="tab-to-top"><button type="button" aria-label="scroll to top"><i class="fas fa-arrow-up"></i></button></div></div>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind">Yo-Lin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind/2026/11/23/dotnet-old-framework-nuget/">https://chi-keke.github.io/Mind/2026/11/23/dotnet-old-framework-nuget/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/Mind/2026/11/19/Metrix-grafana-3/" title="API 監控 - 1"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/metric/grafana.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">API 監控 - 1</div></div><div class="info-2"><div class="info-item-1">定義怎麼切環境datasourcePayment Middleware 畫 StatusCode 趨勢圖Payment Middleware 計算 StatusCode 數量Payment Middleware 畫出 request rate 趨勢圖 .grafana-dusk{--gd-bg:#1b1925;--gd-panel:#252030;--gd-code:#111217;--gd-ink:#cbc8d5;--gd-title:#eeeaf4;--gd-muted:#aaa5b8;--gd-line:#554a62;--gd-link:#91b7ff;--gd-orange:#ff8c16;--gd-yellow:#ffc619;background:var(--gd-bg);color:var(--gd-ink);padding:28px;font:16px/1.8 'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;overflow-wrap:anywhere;color-scheme:dark} ....</div></div></div></a><a class="pagination-related" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">Wi-Fi 連不上，帳戶真的被鎖了嗎？</div></div><div class="info-2"><div class="info-item-1">一個 Wi‑Fi 網路無線網卡Wi‑Fi 設定檔安全模式IEEE 的 802.1X驗證協定驗證方法查看連線紀錄EAP   一個 Wi‑Fi 網路  ♡  維根斯坦在《邏輯哲學論》區分名稱與陳述，名稱指向一個對象，陳述說出對象的狀態 我在 Wi‑Fi 清單看到 91APP-Private 時，以為筆電掃得到就能連上，按下連線卻失敗  清單上那串名字叫 SSID，它讓我知道附近有這個網路，而接下來筆電還要選基地台、進行身分驗證，同一個 SSID 可以由多台基地台提供，公司在不同樓層都設了 91APP-Private，筆電的 Wi‑Fi 清單仍列著這一個名稱，當我拿著筆電走到另一層樓，螢幕上的 SSID 還是 91APP-Private，筆電卻可能改連訊號較合適的基地台，查看 BSSID 才能辨認這次接觸的是哪個無線電端，SSID 沒變，BSSID 換了，這種切換叫 Wi‑Fi 漫遊（roaming）   同一個網路名稱，可能通往不同樓層的基地台   筆電清單：91APP-Private（SSID）    這一層的基地台有自己的...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://i.imgur.com/q4xr50n.png" onerror="this.onerror=null;this.src='/Mind/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Yo-Lin</div><div class="author-info-description"></div><div class="site-data"><a href="/Mind/archives/"><div class="headline">Articles</div><div class="length-num">74</div></a><a href="/Mind/tags/"><div class="headline">Tags</div><div class="length-num">7</div></a><a href="/Mind/categories/"><div class="headline">Categories</div><div class="length-num">14</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/CHI-KEKE"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CHI-KEKE" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:chilly37647@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">世界上總會有一些溫暖的小角落</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A5%97%E4%BB%B6%E6%89%BE%E5%9B%9E%E4%BE%86%E4%BA%86dll-%E8%97%8F%E5%9C%A8%E5%93%AA%E8%A3%A1"><span class="toc-number">1.</span> <span class="toc-text">套件找回來了，DLL 藏在哪裡？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%87%E4%BB%A4%E9%80%81%E5%87%BA%E5%BE%8Cnuget-%E5%81%9A%E4%BA%86%E4%BB%80%E9%BA%BC"><span class="toc-number">2.</span> <span class="toc-text">指令送出後，NuGet 做了什麼？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%82%A3%E4%BB%BD-nuget.configvs-%E7%9C%9F%E7%9A%84%E6%9C%83%E8%AE%80%E5%97%8E"><span class="toc-number">3.</span> <span class="toc-text">那份
-NuGet.Config，VS 真的會讀嗎？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#vs-%E4%BB%80%E9%BA%BC%E6%99%82%E5%80%99%E6%9C%83%E8%B7%B3%E5%87%BA%E5%B8%B3%E5%AF%86%E8%A6%96%E7%AA%97"><span class="toc-number">4.</span> <span class="toc-text">VS 什麼時候會跳出帳密視窗？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#provider-%E7%9C%9F%E6%AD%A3%E7%99%BB%E5%A0%B4%E6%99%82%E9%A0%86%E5%BA%8F%E6%98%AF%E4%BB%80%E9%BA%BC"><span class="toc-number">5.</span> <span class="toc-text">Provider
-真正登場時，順序是什麼？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%86%E6%BA%90%E6%86%91%E8%AD%89%E8%A8%AD%E5%AE%9A"><span class="toc-number">6.</span> <span class="toc-text">來源憑證設定</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E8%A9%A2%E8%88%87%E7%A7%BB%E9%99%A4%E4%BE%86%E6%BA%90"><span class="toc-number">7.</span> <span class="toc-text">查詢與移除來源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%86%E8%A7%A3%E5%B0%88%E6%A1%88%E8%AE%80%E5%8F%96%E4%BE%86%E6%BA%90"><span class="toc-number">8.</span> <span class="toc-text">了解專案讀取來源</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%87%E5%AE%9A%E8%A8%AD%E5%AE%9A%E6%AA%94"><span class="toc-number">8.1.</span> <span class="toc-text">指定設定檔</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%8A%A0%E5%85%A5%E4%BE%86%E6%BA%90"><span class="toc-number">9.</span> <span class="toc-text">重新加入來源</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="Wi-Fi 連不上，帳戶真的被鎖了嗎？"/></a><div class="content"><a class="title" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？">Wi-Fi 連不上，帳戶真的被鎖了嗎？</a><time datetime="2026-12-03T03:23:00.000Z" title="Created 2026-12-03 11:23:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="old-framework-nuget"/></a><div class="content"><a class="title" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget">old-framework-nuget</a><time datetime="2026-11-23T02:15:00.000Z" title="Created 2026-11-23 10:15:00">2026-11-23</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Yo-Lin</span></div><div class="footer_custom_text">What you'll find out there is boundless freedom !</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/Mind/js/utils.js?v=5.5.5-b1"></script><script src="/Mind/js/main.js?v=5.5.5-b1"></script><div class="js-pjax"><script>(() => {
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind">Yo-Lin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind/2026/11/23/dotnet-old-framework-nuget/">https://chi-keke.github.io/Mind/2026/11/23/dotnet-old-framework-nuget/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/Mind/2026/11/19/Metrix-grafana-3/" title="API 監控 - 1"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/metric/grafana.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">API 監控 - 1</div></div><div class="info-2"><div class="info-item-1">定義怎麼切環境datasourcePayment Middleware 畫 StatusCode 趨勢圖Payment Middleware 計算 StatusCode 數量Payment Middleware 畫出 request rate 趨勢圖 .grafana-dusk{--gd-bg:#1b1925;--gd-panel:#252030;--gd-code:#111217;--gd-ink:#cbc8d5;--gd-title:#eeeaf4;--gd-muted:#aaa5b8;--gd-line:#554a62;--gd-link:#91b7ff;--gd-orange:#ff8c16;--gd-yellow:#ffc619;background:var(--gd-bg);color:var(--gd-ink);padding:28px;font:16px/1.8 'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;overflow-wrap:anywhere;color-scheme:dark} .gr...</div></div></div></a><a class="pagination-related" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">Wi-Fi 連不上，帳戶真的被鎖了嗎？</div></div><div class="info-2"><div class="info-item-1">一個 Wi‑Fi 網路無線網卡Wi‑Fi 設定檔安全模式IEEE 的 802.1X驗證協定驗證方法查看連線紀錄EAP一個 Wi‑Fi 網路♡  維根斯坦在《邏輯哲學論》區分名稱與陳述，名稱指向一個對象，陳述說出對象的狀態 我在 Wi‑Fi 清單看到 91APP-Private 時，以為筆電掃得到就能連上，按下連線卻失敗  清單上那串名字叫 SSID，它讓我知道附近有這個網路，而接下來筆電還要選基地台、進行身分驗證，同一個 SSID 可以由多台基地台提供，公司在不同樓層都設了 91APP-Private，筆電的 Wi‑Fi 清單仍列著這一個名稱，當我拿著筆電走到另一層樓，螢幕上的 SSID 還是 91APP-Private，筆電卻可能改連訊號較合適的基地台，查看 BSSID 才能辨認這次接觸的是哪個無線電端，SSID 沒變，BSSID 換了，這種切換叫 Wi‑Fi 漫遊（roaming）  同一個網路名稱，可能通往不同樓層的基地台 筆電清單：91APP-Private（SSID）  這一層的基地台有自己的 BSSID 另一層的基地台另一個 BSSID  掃到名稱 → 選擇基地台 →...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://i.imgur.com/q4xr50n.png" onerror="this.onerror=null;this.src='/Mind/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Yo-Lin</div><div class="author-info-description"></div><div class="site-data"><a href="/Mind/archives/"><div class="headline">Articles</div><div class="length-num">74</div></a><a href="/Mind/tags/"><div class="headline">Tags</div><div class="length-num">7</div></a><a href="/Mind/categories/"><div class="headline">Categories</div><div class="length-num">14</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/CHI-KEKE"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CHI-KEKE" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:chilly37647@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">世界上總會有一些溫暖的小角落</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A5%97%E4%BB%B6%E6%89%BE%E5%9B%9E%E4%BE%86%E4%BA%86%EF%BC%8CDLL-%E8%97%8F%E5%9C%A8%E5%93%AA%E8%A3%A1%EF%BC%9F"><span class="toc-number">1.</span> <span class="toc-text">套件找回來了，DLL 藏在哪裡？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%87%E4%BB%A4%E9%80%81%E5%87%BA%E5%BE%8C%EF%BC%8CNuGet-%E5%81%9A%E4%BA%86%E4%BB%80%E9%BA%BC%EF%BC%9F"><span class="toc-number">2.</span> <span class="toc-text">指令送出後，NuGet 做了什麼？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%82%A3%E4%BB%BD-NuGet-Config%EF%BC%8CVS-%E7%9C%9F%E7%9A%84%E6%9C%83%E8%AE%80%E5%97%8E%EF%BC%9F"><span class="toc-number">3.</span> <span class="toc-text">那份 NuGet.Config，VS 真的會讀嗎？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#VS-%E4%BB%80%E9%BA%BC%E6%99%82%E5%80%99%E6%9C%83%E8%B7%B3%E5%87%BA%E5%B8%B3%E5%AF%86%E8%A6%96%E7%AA%97%EF%BC%9F"><span class="toc-number">4.</span> <span class="toc-text">VS 什麼時候會跳出帳密視窗？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Provider-%E7%9C%9F%E6%AD%A3%E7%99%BB%E5%A0%B4%E6%99%82%EF%BC%8C%E9%A0%86%E5%BA%8F%E6%98%AF%E4%BB%80%E9%BA%BC%EF%BC%9F"><span class="toc-number">5.</span> <span class="toc-text">Provider 真正登場時，順序是什麼？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%86%E6%BA%90%E6%86%91%E8%AD%89%E8%A8%AD%E5%AE%9A"><span class="toc-number">6.</span> <span class="toc-text">來源憑證設定</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E8%A9%A2%E8%88%87%E7%A7%BB%E9%99%A4%E4%BE%86%E6%BA%90"><span class="toc-number">7.</span> <span class="toc-text">查詢與移除來源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%86%E8%A7%A3%E5%B0%88%E6%A1%88%E8%AE%80%E5%8F%96%E4%BE%86%E6%BA%90"><span class="toc-number">8.</span> <span class="toc-text">了解專案讀取來源</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8C%87%E5%AE%9A%E8%A8%AD%E5%AE%9A%E6%AA%94"><span class="toc-number">8.1.</span> <span class="toc-text">指定設定檔</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%87%8D%E6%96%B0%E5%8A%A0%E5%85%A5%E4%BE%86%E6%BA%90"><span class="toc-number">9.</span> <span class="toc-text">重新加入來源</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="Wi-Fi 連不上，帳戶真的被鎖了嗎？"/></a><div class="content"><a class="title" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？">Wi-Fi 連不上，帳戶真的被鎖了嗎？</a><time datetime="2026-12-03T03:23:00.000Z" title="Created 2026-12-03 11:23:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="old-framework-nuget"/></a><div class="content"><a class="title" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget">old-framework-nuget</a><time datetime="2026-11-23T02:15:00.000Z" title="Created 2026-11-23 10:15:00">2026-11-23</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Yo-Lin</span></div><div class="footer_custom_text">What you'll find out there is boundless freedom !</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/Mind/js/utils.js?v=5.5.5-b1"></script><script src="/Mind/js/main.js?v=5.5.5-b1"></script><div class="js-pjax"><script>(() => {
   const parseViewBox = viewBox => {
     if (!viewBox) return null
     const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))

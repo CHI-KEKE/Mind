@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="zh" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>IRSA | 平屋慢本質</title><meta name="author" content="Yo-Lin"><meta name="copyright" content="Yo-Lin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="IRSA典型流程IRSA、Pod .kubernetes-helm{--kh-blue:#326de6;--kh-link:#2455b5;--kh-bg:#fff;--kh-ink:#333;--kh-soft:#eef4ff;--kh-line:#d5deed;--kh-code:#182235;--kh-code-ink:#f3f6fc;--kh-red:#b74745;--kh-red-">
+<!DOCTYPE html><html lang="zh" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>IRSA | 平屋慢本質</title><meta name="author" content="Yo-Lin"><meta name="copyright" content="Yo-Lin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="IRSA典型流程IRSA、Pod .kubernetes-helm{--kh-blue:#326de6;--kh-link:#2455b5;--kh-bg:#fff;--kh-ink:#333;--kh-soft:#eef4ff;--kh-line:#d5deed;--kh-code:#182235;--kh-code-ink:#f3f6fc;--kh-red:#b74745;--kh-red-s">
 <meta property="og:type" content="article">
 <meta property="og:title" content="IRSA">
 <meta property="og:url" content="https://chi-keke.github.io/Mind/2026/11/11/K8S-IRSA/">
 <meta property="og:site_name" content="平屋慢本質">
-<meta property="og:description" content="IRSA典型流程IRSA、Pod .kubernetes-helm{--kh-blue:#326de6;--kh-link:#2455b5;--kh-bg:#fff;--kh-ink:#333;--kh-soft:#eef4ff;--kh-line:#d5deed;--kh-code:#182235;--kh-code-ink:#f3f6fc;--kh-red:#b74745;--kh-red-">
+<meta property="og:description" content="IRSA典型流程IRSA、Pod .kubernetes-helm{--kh-blue:#326de6;--kh-link:#2455b5;--kh-bg:#fff;--kh-ink:#333;--kh-soft:#eef4ff;--kh-line:#d5deed;--kh-code:#182235;--kh-code-ink:#f3f6fc;--kh-red:#b74745;--kh-red-s">
 <meta property="og:locale">
 <meta property="og:image" content="https://raw.githubusercontent.com/CHI-KEKE/pics/refs/heads/main/Devops/k8s/k8s2.png">
 <meta property="article:published_time" content="2026-11-11T00:29:00.000Z">
@@ -228,412 +228,81 @@
 @media(max-width:700px){.kubernetes-helm{padding:14px}.kubernetes-helm .kh-boundaries,.kubernetes-helm .kh-options,.kubernetes-helm .kh-role-compare,.kubernetes-helm .kh-principle{grid-template-columns:1fr}.kubernetes-helm .kh-credential-step{grid-template-columns:1fr;gap:3px;padding-left:18px}.kubernetes-helm .kh-tree-branches{grid-template-columns:1fr;padding-top:0}.kubernetes-helm .kh-tree-branches:before,.kubernetes-helm .kh-tree-leaf:before,.kubernetes-helm .kh-tree-root:after{display:none}.kubernetes-helm .kh-tree-root{margin-bottom:12px}.kubernetes-helm .kh-map-row{grid-template-columns:1fr}.kubernetes-helm .kh-map-arrow{transform:rotate(90deg)}.kubernetes-helm .kh-setup-row{padding-left:38px}}
 </style>
 <div class="kubernetes-helm">
-<div class="kh-hero">
-<span class="kh-emblem" aria-hidden="true"></span><span
-class="kh-eyebrow">Kubernetes / AWS Identity</span>
-<h2>
-Pod 不需要保存長期金鑰，也能呼叫 AWS
-</h2>
-<p>
-IRSA 把 Kubernetes 的 ServiceAccount 身分接到 AWS
-IAM。應用程式取得的是短期憑證，不必共用整台 Node 的 IAM Role。
-</p>
+<div class="kh-hero"><span class="kh-emblem" aria-hidden="true"></span><span class="kh-eyebrow">Kubernetes / AWS Identity</span><h2>Pod 不需要保存長期金鑰，也能呼叫 AWS</h2><p>IRSA 把 Kubernetes 的 ServiceAccount 身分接到 AWS IAM。應用程式取得的是短期憑證，不必共用整台 Node 的 IAM Role。</p></div>
+<h3 class="kh-section">IRSA 是什麼</h3>
+<p>IRSA 全名是 IAM Roles for Service Accounts。它是 Amazon EKS 的整合功能，讓 Pod 透過指定的 Kubernetes ServiceAccount 取得特定 IAM Role 的權限，進而存取 S3、SQS、DynamoDB 等 AWS 服務。</p>
+<div class="kh-credential-flow" aria-label="IRSA 從 Pod 身分到 AWS 臨時憑證的流程">
+<div class="kh-credential-step"><span class="kh-domain">Kubernetes</span><div class="kh-credential-body"><b>Pod 使用 ServiceAccount</b><p>Pod 規格透過 <code>serviceAccountName</code> 指定工作負載身分。</p></div></div>
+<div class="kh-credential-step"><span class="kh-domain">Kubernetes</span><div class="kh-credential-body"><b>ProjectedServiceAccountToken</b><p>EKS 將具備指定 audience 的 OIDC JSON Web Token 投射到 Pod。</p></div></div>
+<div class="kh-credential-step"><span class="kh-domain">AWS SDK</span><div class="kh-credential-body"><b>讀取 Role ARN 與 Token</b><p>相容的 AWS SDK 讀取 <code>AWS_ROLE_ARN</code> 與 <code>AWS_WEB_IDENTITY_TOKEN_FILE</code>。</p></div></div>
+<div class="kh-credential-step"><span class="kh-domain">AWS STS</span><div class="kh-credential-body"><b>AssumeRoleWithWebIdentity</b><p>STS 驗證 Token 簽章、audience，以及 ServiceAccount 對應的 subject。</p></div></div>
+<div class="kh-credential-step"><span class="kh-domain">AWS IAM</span><div class="kh-credential-body"><b>發出 IAM Role 臨時憑證</b><p>Trust Policy 通過後，STS 回傳具有效期的 AWS 存取憑證。</p></div></div>
+<div class="kh-credential-step"><span class="kh-domain">AWS Service</span><div class="kh-credential-body"><b>依 Role 權限呼叫資源</b><p>應用程式使用臨時憑證存取被允許的 S3 Bucket、SQS Queue 或 DynamoDB Table。</p></div></div>
 </div>
-<h3 class="kh-section">
-IRSA 是什麼
-</h3>
-<p>
-IRSA 全名是 IAM Roles for Service Accounts。它是 Amazon EKS
-的整合功能，讓 Pod 透過指定的 Kubernetes ServiceAccount 取得特定 IAM
-Role 的權限，進而存取 S3、SQS、DynamoDB 等 AWS 服務。
-</p>
-<div class="kh-credential-flow"
-aria-label="IRSA 從 Pod 身分到 AWS 臨時憑證的流程">
-<div class="kh-credential-step">
-<span class="kh-domain">Kubernetes</span>
-<div class="kh-credential-body">
-<b>Pod 使用 ServiceAccount</b>
-<p>
-Pod 規格透過 <code>serviceAccountName</code> 指定工作負載身分。
-</p>
+<div class="kh-note"><p>IRSA 串接的是兩套身分系統。ServiceAccount 與 OIDC Token 屬於 Kubernetes；IAM Role、Trust Policy 與 STS 屬於 AWS。</p></div>
+<div class="kh-boundaries" aria-label="Kubernetes 與 AWS 在 IRSA 中的責任分界">
+<div class="kh-boundary"><h3>Kubernetes 端</h3><ul><li>ServiceAccount 表示 Pod 的工作負載身分。</li><li>Projected Token 帶有 namespace、ServiceAccount 與 audience。</li><li>Pod 透過 <code>serviceAccountName</code> 選擇身分。</li></ul></div>
+<div class="kh-boundary aws"><h3>AWS 端</h3><ul><li>OIDC Provider 讓 IAM 信任 EKS 叢集的簽發者。</li><li>Trust Policy 限制哪些 ServiceAccount 可以 Assume Role。</li><li>IAM Policy 決定臨時憑證可以操作哪些資源。</li></ul></div>
 </div>
-</div>
-<div class="kh-credential-step">
-<span class="kh-domain">Kubernetes</span>
-<div class="kh-credential-body">
-<b>ProjectedServiceAccountToken</b>
-<p>
-EKS 將具備指定 audience 的 OIDC JSON Web Token 投射到 Pod。
-</p>
-</div>
-</div>
-<div class="kh-credential-step">
-<span class="kh-domain">AWS SDK</span>
-<div class="kh-credential-body">
-<b>讀取 Role ARN 與 Token</b>
-<p>
-相容的 AWS SDK 讀取 <code>AWS_ROLE_ARN</code> 與
-<code>AWS_WEB_IDENTITY_TOKEN_FILE</code>。
-</p>
-</div>
-</div>
-<div class="kh-credential-step">
-<span class="kh-domain">AWS STS</span>
-<div class="kh-credential-body">
-<b>AssumeRoleWithWebIdentity</b>
-<p>
-STS 驗證 Token 簽章、audience，以及 ServiceAccount 對應的 subject。
-</p>
-</div>
-</div>
-<div class="kh-credential-step">
-<span class="kh-domain">AWS IAM</span>
-<div class="kh-credential-body">
-<b>發出 IAM Role 臨時憑證</b>
-<p>
-Trust Policy 通過後，STS 回傳具有效期的 AWS 存取憑證。
-</p>
-</div>
-</div>
-<div class="kh-credential-step">
-<span class="kh-domain">AWS Service</span>
-<div class="kh-credential-body">
-<b>依 Role 權限呼叫資源</b>
-<p>
-應用程式使用臨時憑證存取被允許的 S3 Bucket、SQS Queue 或 DynamoDB
-Table。
-</p>
-</div>
-</div>
-</div>
-<div class="kh-note">
-<p>
-IRSA 串接的是兩套身分系統。ServiceAccount 與 OIDC Token 屬於
-Kubernetes；IAM Role、Trust Policy 與 STS 屬於 AWS。
-</p>
-</div>
-<div class="kh-boundaries"
-aria-label="Kubernetes 與 AWS 在 IRSA 中的責任分界">
-<div class="kh-boundary">
-<h3>
-Kubernetes 端
-</h3>
-<ul>
-<li>
-ServiceAccount 表示 Pod 的工作負載身分。
-</li>
-<li>
-Projected Token 帶有 namespace、ServiceAccount 與 audience。
-</li>
-<li>
-Pod 透過 <code>serviceAccountName</code> 選擇身分。
-</li>
-</ul>
-</div>
-<div class="kh-boundary aws">
-<h3>
-AWS 端
-</h3>
-<ul>
-<li>
-OIDC Provider 讓 IAM 信任 EKS 叢集的簽發者。
-</li>
-<li>
-Trust Policy 限制哪些 ServiceAccount 可以 Assume Role。
-</li>
-<li>
-IAM Policy 決定臨時憑證可以操作哪些資源。
-</li>
-</ul>
-</div>
-</div>
-<h3 class="kh-section">
-它不是 Kubernetes 的通用功能名稱
-</h3>
-<p>
-原生 Kubernetes 沒有名為 IRSA
-的功能。其他雲端提供相似的工作負載身分整合，例如 Azure Workload Identity
-與 GKE Workload Identity。Amazon EKS 也提供較新的 EKS Pod Identity。
-</p>
+<h3 class="kh-section">它不是 Kubernetes 的通用功能名稱</h3>
+<p>原生 Kubernetes 沒有名為 IRSA 的功能。其他雲端提供相似的工作負載身分整合，例如 Azure Workload Identity 與 GKE Workload Identity。Amazon EKS 也提供較新的 EKS Pod Identity。</p>
 <div class="kh-options" aria-label="不同雲端的工作負載身分方案">
-<div class="kh-option">
-<b>Amazon EKS</b>
-<p>
-IRSA 或 EKS Pod Identity
-</p>
+<div class="kh-option"><b>Amazon EKS</b><p>IRSA 或 EKS Pod Identity</p></div>
+<div class="kh-option"><b>Microsoft Azure</b><p>Azure Workload Identity</p></div>
+<div class="kh-option"><b>Google Cloud</b><p>GKE Workload Identity</p></div>
 </div>
-<div class="kh-option">
-<b>Microsoft Azure</b>
-<p>
-Azure Workload Identity
-</p>
-</div>
-<div class="kh-option">
-<b>Google Cloud</b>
-<p>
-GKE Workload Identity
-</p>
-</div>
-</div>
-<div class="kh-note green">
-<p>
-AWS 目前通常建議新的受支援 EKS 工作負載優先評估 EKS Pod
-Identity。已經穩定使用 OIDC 與 IRSA 的系統仍可繼續採用
-IRSA；Fargate、Windows Node 或 SDK 支援條件也會影響選擇。
-</p>
-</div>
-<p class="kh-source">
-資料來源：<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">AWS：IAM
-roles for service
-accounts</a>；<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html">AWS
-EKS Best Practices：Identity and Access Management</a>
-</p>
+<div class="kh-note green"><p>AWS 目前通常建議新的受支援 EKS 工作負載優先評估 EKS Pod Identity。已經穩定使用 OIDC 與 IRSA 的系統仍可繼續採用 IRSA；Fargate、Windows Node 或 SDK 支援條件也會影響選擇。</p></div>
+<p class="kh-source">資料來源：<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">AWS：IAM roles for service accounts</a>；<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/best-practices/identity-and-access-management.html">AWS EKS Best Practices：Identity and Access Management</a></p>
 </div></div><div class="tab-item-content"><div class="kubernetes-helm">
-<div class="kh-hero">
-<span class="kh-eyebrow">01 / 設定順序</span>
-<h2>
-從 IAM Policy 到 Pod，四步完成授權
-</h2>
-<p>
-權限先在 AWS 定義，再把 EKS 的工作負載身分加入信任條件。最後由
-ServiceAccount 與 Pod 規格接起兩端。
-</p>
-</div>
+<div class="kh-hero"><span class="kh-eyebrow">01 / 設定順序</span><h2>從 IAM Policy 到 Pod，四步完成授權</h2><p>權限先在 AWS 定義，再把 EKS 的工作負載身分加入信任條件。最後由 ServiceAccount 與 Pod 規格接起兩端。</p></div>
 <div class="kh-setup" aria-label="IRSA 的四個設定步驟">
-<div class="kh-setup-row">
-<b>建立 IAM Policy 與 IAM Role</b>
-<p>
-Policy 只開放應用程式需要的動作與資源，例如只讀取指定 S3 Bucket。Role
-承接這組權限。
-</p>
+<div class="kh-setup-row"><b>建立 IAM Policy 與 IAM Role</b><p>Policy 只開放應用程式需要的動作與資源，例如只讀取指定 S3 Bucket。Role 承接這組權限。</p></div>
+<div class="kh-setup-row"><b>讓 Role 信任 EKS OIDC Provider</b><p>Trust Policy 驗證 audience 為 <code>sts.amazonaws.com</code>，並以 subject 限制指定 namespace 與 ServiceAccount。</p></div>
+<div class="kh-setup-row"><b>在 ServiceAccount 標註 Role ARN</b><p>Annotation 指向允許該工作負載 Assume 的 IAM Role。</p></div>
+<div class="kh-setup-row"><b>讓 Pod 使用該 ServiceAccount</b><p>Pod 無論被排程到哪個 Node，都以同一個工作負載身分交換臨時憑證。</p></div>
 </div>
-<div class="kh-setup-row">
-<b>讓 Role 信任 EKS OIDC Provider</b>
-<p>
-Trust Policy 驗證 audience 為 <code>sts.amazonaws.com</code>，並以
-subject 限制指定 namespace 與 ServiceAccount。
-</p>
-</div>
-<div class="kh-setup-row">
-<b>在 ServiceAccount 標註 Role ARN</b>
-<p>
-Annotation 指向允許該工作負載 Assume 的 IAM Role。
-</p>
-</div>
-<div class="kh-setup-row">
-<b>讓 Pod 使用該 ServiceAccount</b>
-<p>
-Pod 無論被排程到哪個 Node，都以同一個工作負載身分交換臨時憑證。
-</p>
-</div>
-</div>
-<div class="kh-code">
-<div class="kh-code-label">
-ServiceAccount 指向 IAM Role
-</div>
-<pre class="kh-pre">apiVersion: v1
+<div class="kh-code"><div class="kh-code-label">ServiceAccount 指向 IAM Role</div><pre class="kh-pre">apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: order-service
   namespace: production
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/order-service-role</pre>
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/order-service-role</pre></div>
+<div class="kh-code"><div class="kh-code-label">Pod 使用指定的 ServiceAccount</div><pre class="kh-pre">spec:
+  serviceAccountName: order-service</pre></div>
+<h3 class="kh-section">Node IAM Role 與 IRSA IAM Role 的邊界</h3>
+<div class="kh-role-compare" aria-label="Node IAM Role 與 IRSA IAM Role 比較">
+<div class="kh-role node"><span class="kh-role-label">NODE LEVEL</span><h3>Node IAM Role</h3><p><strong>綁定位置：</strong>EC2 Node 或 Instance Profile。</p><p><strong>主要用途：</strong>供 kubelet、拉取映像與 Node 層級元件執行 AWS 操作。</p><p><strong>授權範圍：</strong>屬於 Node 身分，不應直接當成每個應用程式的共用權限。</p></div>
+<div class="kh-role irsa"><span class="kh-role-label">WORKLOAD LEVEL</span><h3>IRSA IAM Role</h3><p><strong>綁定位置：</strong>Kubernetes ServiceAccount。</p><p><strong>主要用途：</strong>供使用該 ServiceAccount 的 Pod 存取 AWS 資源。</p><p><strong>授權範圍：</strong>可依應用服務切分，縮小到必要動作與資源。</p></div>
 </div>
-<div class="kh-code">
-<div class="kh-code-label">
-Pod 使用指定的 ServiceAccount
-</div>
-<pre class="kh-pre">spec:
-  serviceAccountName: order-service</pre>
-</div>
-<h3 class="kh-section">
-Node IAM Role 與 IRSA IAM Role 的邊界
-</h3>
-<div class="kh-role-compare"
-aria-label="Node IAM Role 與 IRSA IAM Role 比較">
-<div class="kh-role node">
-<span class="kh-role-label">NODE LEVEL</span>
-<h3>
-Node IAM Role
-</h3>
-<p>
-<strong>綁定位置：</strong>EC2 Node 或 Instance Profile。
-</p>
-<p>
-<strong>主要用途：</strong>供 kubelet、拉取映像與 Node 層級元件執行 AWS
-操作。
-</p>
-<p>
-<strong>授權範圍：</strong>屬於 Node
-身分，不應直接當成每個應用程式的共用權限。
-</p>
-</div>
-<div class="kh-role irsa">
-<span class="kh-role-label">WORKLOAD LEVEL</span>
-<h3>
-IRSA IAM Role
-</h3>
-<p>
-<strong>綁定位置：</strong>Kubernetes ServiceAccount。
-</p>
-<p>
-<strong>主要用途：</strong>供使用該 ServiceAccount 的 Pod 存取 AWS
-資源。
-</p>
-<p>
-<strong>授權範圍：</strong>可依應用服務切分，縮小到必要動作與資源。
-</p>
-</div>
-</div>
-<div class="kh-note green">
-<p>
-IRSA 的主要價值是把應用程式權限從整台 Node
-拆出來。每個服務可以使用自己的 ServiceAccount 與 IAM
-Role，較容易落實最小權限原則，也不需要在容器映像或環境變數保存長期
-Access Key。
-</p>
-</div>
-<p class="kh-source">
-設定參考：<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/associate-service-account-role.html">AWS：Assign
-IAM roles to Kubernetes service
-accounts</a>；<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">AWS：Create
-an IAM OIDC provider</a>
-</p>
+<div class="kh-note green"><p>IRSA 的主要價值是把應用程式權限從整台 Node 拆出來。每個服務可以使用自己的 ServiceAccount 與 IAM Role，較容易落實最小權限原則，也不需要在容器映像或環境變數保存長期 Access Key。</p></div>
+<p class="kh-source">設定參考：<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/associate-service-account-role.html">AWS：Assign IAM roles to Kubernetes service accounts</a>；<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/enable-iam-roles-for-service-accounts.html">AWS：Create an IAM OIDC provider</a></p>
 </div></div><div class="tab-item-content"><div class="kubernetes-helm">
-<div class="kh-hero">
-<span class="kh-eyebrow">02 / 權限維度</span>
-<h2>
-一個 ServiceAccount，可以被多個 Pod 共用
-</h2>
-<p>
-IRSA 的權限綁在 ServiceAccount，不是每個 Pod 自動取得一套獨立 IAM
-Role。共用同一個 ServiceAccount 的 Pod，也會共用同一組 Role 權限。
-</p>
-</div>
-<div class="kh-tree"
-aria-label="IAM Role 經由 ServiceAccount 提供給多個 Pod">
-<div class="kh-tree-root">
-IAM
-Role<br><code>order-service-role</code><br>ServiceAccount：<code>order-service</code>
-</div>
+<div class="kh-hero"><span class="kh-eyebrow">02 / 權限維度</span><h2>一個 ServiceAccount，可以被多個 Pod 共用</h2><p>IRSA 的權限綁在 ServiceAccount，不是每個 Pod 自動取得一套獨立 IAM Role。共用同一個 ServiceAccount 的 Pod，也會共用同一組 Role 權限。</p></div>
+<div class="kh-tree" aria-label="IAM Role 經由 ServiceAccount 提供給多個 Pod">
+<div class="kh-tree-root">IAM Role<br><code>order-service-role</code><br>ServiceAccount：<code>order-service</code></div>
 <div class="kh-tree-branches">
-<div class="kh-tree-leaf">
-<b>Pod A</b><span>order-service</span>
-</div>
-<div class="kh-tree-leaf">
-<b>Pod B</b><span>order-service</span>
-</div>
-<div class="kh-tree-leaf">
-<b>Pod C</b><span>order-service</span>
+<div class="kh-tree-leaf"><b>Pod A</b><span>order-service</span></div>
+<div class="kh-tree-leaf"><b>Pod B</b><span>order-service</span></div>
+<div class="kh-tree-leaf"><b>Pod C</b><span>order-service</span></div>
 </div>
 </div>
-</div>
-<div class="kh-note">
-<p>
-較精確的說法是：AWS 權限可以獨立於 Node IAM Role，並綁定至特定
-Kubernetes ServiceAccount。只有使用該 ServiceAccount 的 Pod 會透過 IRSA
-取得這組 Role 憑證。
-</p>
-</div>
-<h3 class="kh-section">
-以服務為單位切分權限
-</h3>
-<p>
-服務維度通常成立，因為每個應用服務可以建立專屬
-ServiceAccount，再連到各自的 IAM Role。
-</p>
-<div class="kh-mappings"
-aria-label="兩個應用服務分別綁定 ServiceAccount 與 IAM Role">
-<div class="kh-map-row">
-<div class="kh-map-node">
-order-service
-</div>
-<div class="kh-map-arrow">
-→
-</div>
-<div class="kh-map-node">
-order-service-sa
-</div>
-<div class="kh-map-arrow">
-→
-</div>
-<div class="kh-map-node">
-Order IAM Role
-</div>
-</div>
-<div class="kh-map-row">
-<div class="kh-map-node">
-payment-service
-</div>
-<div class="kh-map-arrow">
-→
-</div>
-<div class="kh-map-node">
-payment-service-sa
-</div>
-<div class="kh-map-arrow">
-→
-</div>
-<div class="kh-map-node">
-Payment IAM Role
-</div>
-</div>
+<div class="kh-note"><p>較精確的說法是：AWS 權限可以獨立於 Node IAM Role，並綁定至特定 Kubernetes ServiceAccount。只有使用該 ServiceAccount 的 Pod 會透過 IRSA 取得這組 Role 憑證。</p></div>
+<h3 class="kh-section">以服務為單位切分權限</h3>
+<p>服務維度通常成立，因為每個應用服務可以建立專屬 ServiceAccount，再連到各自的 IAM Role。</p>
+<div class="kh-mappings" aria-label="兩個應用服務分別綁定 ServiceAccount 與 IAM Role">
+<div class="kh-map-row"><div class="kh-map-node">order-service</div><div class="kh-map-arrow">→</div><div class="kh-map-node">order-service-sa</div><div class="kh-map-arrow">→</div><div class="kh-map-node">Order IAM Role</div></div>
+<div class="kh-map-row"><div class="kh-map-node">payment-service</div><div class="kh-map-arrow">→</div><div class="kh-map-node">payment-service-sa</div><div class="kh-map-arrow">→</div><div class="kh-map-node">Payment IAM Role</div></div>
 </div>
 <div class="kh-principle" aria-label="ServiceAccount 維度的三個重點">
-<div class="kh-principle-item">
-<b>同服務副本共用</b>
-<p>
-同一 Deployment 的多個 Pod 副本可使用同一個 ServiceAccount 與 Role。
-</p>
+<div class="kh-principle-item"><b>同服務副本共用</b><p>同一 Deployment 的多個 Pod 副本可使用同一個 ServiceAccount 與 Role。</p></div>
+<div class="kh-principle-item"><b>不同服務分開</b><p>訂單與付款服務使用不同 Role，避免權限互相擴散。</p></div>
+<div class="kh-principle-item"><b>權限跟著身分</b><p>Pod 重新排程到其他 Node，仍依 ServiceAccount 取得同一組 IRSA 權限。</p></div>
 </div>
-<div class="kh-principle-item">
-<b>不同服務分開</b>
-<p>
-訂單與付款服務使用不同 Role，避免權限互相擴散。
-</p>
-</div>
-<div class="kh-principle-item">
-<b>權限跟著身分</b>
-<p>
-Pod 重新排程到其他 Node，仍依 ServiceAccount 取得同一組 IRSA 權限。
-</p>
-</div>
-</div>
-<div class="kh-note amber">
-<p>
-IRSA 不會把容器變成完整的安全邊界。若 EC2 Instance Metadata Service
-沒有限制，Pod 仍可能接觸 Node IAM Role。需要搭配 IMDS 存取限制、網路與
-Pod 安全控制，才能維持憑證隔離。
-</p>
-</div>
-<p class="kh-source">
-安全邊界參考：<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">AWS：IAM
-roles for service accounts</a>
-</p>
+<div class="kh-note amber"><p>IRSA 不會把容器變成完整的安全邊界。若 EC2 Instance Metadata Service 沒有限制，Pod 仍可能接觸 Node IAM Role。需要搭配 IMDS 存取限制、網路與 Pod 安全控制，才能維持憑證隔離。</p></div>
+<p class="kh-source">安全邊界參考：<a target="_blank" rel="noopener" href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">AWS：IAM roles for service accounts</a></p>
 </div></div></div><div class="tab-to-top"><button type="button" aria-label="scroll to top"><i class="fas fa-arrow-up"></i></button></div></div>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind">Yo-Lin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind/2026/11/11/K8S-IRSA/">https://chi-keke.github.io/Mind/2026/11/11/K8S-IRSA/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://raw.githubusercontent.com/CHI-KEKE/pics/refs/heads/main/Devops/k8s/k8s2.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/Mind/2026/11/05/dotnet-NET-%E7%9A%84%E5%BB%BA%E7%BD%AE%E8%88%87%E7%99%BC%E4%BD%88/" title=".NET 的建置與發佈"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">.NET 的建置與發佈</div></div><div class="info-2"><div class="info-item-1">從專案 SDK、目標框架與 Runtime 的責任分工開始，逐步拆解 Restore、Build、Run、Test、Publish，以及現代 .NET 與傳統 ASP.NET 的建置部署流程。</div></div></div></a><a class="pagination-related" href="/Mind/2026/11/14/Metrix-grafana-2/" title="Alert 設計"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/metric/grafana.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">Alert 設計</div></div><div class="info-2"><div class="info-item-1">時間模型Interval、Min. Interval 與 MDRange、Instant 與狀態轉換Evaluation、Pending、Keep firing forNo data實際案例 1：MY Prod Cart-Service 的 Ingress 成功率 Alert實際案例 2 ：Shopping Service Exception Alert實際案例 3 ：Promotion Service Exception Alert 的 Range 與 Last .grafana-dusk{--gd-bg:#1b1925;--gd-panel:#252030;--gd-code:#111217;--gd-ink:#cbc8d5;--gd-title:#eeeaf4;--gd-muted:#aaa5b8;--gd-line:#554a62;--gd-link:#91b7ff;background:var(--gd-bg);color:var(--gd-ink);padding:28px;font:16px/1.85 'Segoe UI','PingFang TC','Micro...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://i.imgur.com/q4xr50n.png" onerror="this.onerror=null;this.src='/Mind/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Yo-Lin</div><div class="author-info-description"></div><div class="site-data"><a href="/Mind/archives/"><div class="headline">Articles</div><div class="length-num">74</div></a><a href="/Mind/tags/"><div class="headline">Tags</div><div class="length-num">7</div></a><a href="/Mind/categories/"><div class="headline">Categories</div><div class="length-num">14</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/CHI-KEKE"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CHI-KEKE" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:chilly37647@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">世界上總會有一些溫暖的小角落</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">
-Pod 不需要保存長期金鑰，也能呼叫 AWS
-</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.1.</span> <span class="toc-text">
-IRSA 是什麼
-</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.2.</span> <span class="toc-text">
-Kubernetes 端
-</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.3.</span> <span class="toc-text">
-AWS 端
-</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.4.</span> <span class="toc-text">
-它不是 Kubernetes 的通用功能名稱
-</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">2.</span> <span class="toc-text">
-從 IAM Policy 到 Pod，四步完成授權
-</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.1.</span> <span class="toc-text">
-Node IAM Role 與 IRSA IAM Role 的邊界
-</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.2.</span> <span class="toc-text">
-Node IAM Role
-</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.3.</span> <span class="toc-text">
-IRSA IAM Role
-</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">3.</span> <span class="toc-text">
-一個 ServiceAccount，可以被多個 Pod 共用
-</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">3.1.</span> <span class="toc-text">
-以服務為單位切分權限
-</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="Wi-Fi 連不上，帳戶真的被鎖了嗎？"/></a><div class="content"><a class="title" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？">Wi-Fi 連不上，帳戶真的被鎖了嗎？</a><time datetime="2026-12-03T03:23:00.000Z" title="Created 2026-12-03 11:23:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="old-framework-nuget"/></a><div class="content"><a class="title" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget">old-framework-nuget</a><time datetime="2026-11-23T02:15:00.000Z" title="Created 2026-11-23 10:15:00">2026-11-23</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(https://raw.githubusercontent.com/CHI-KEKE/pics/refs/heads/main/Devops/k8s/k8s2.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Yo-Lin</span></div><div class="footer_custom_text">What you'll find out there is boundless freedom !</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/Mind/js/utils.js?v=5.5.5-b1"></script><script src="/Mind/js/main.js?v=5.5.5-b1"></script><div class="js-pjax"><script>(() => {
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind">Yo-Lin</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://chi-keke.github.io/Mind/2026/11/11/K8S-IRSA/">https://chi-keke.github.io/Mind/2026/11/11/K8S-IRSA/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="https://raw.githubusercontent.com/CHI-KEKE/pics/refs/heads/main/Devops/k8s/k8s2.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/Mind/2026/11/05/dotnet-NET-%E7%9A%84%E5%BB%BA%E7%BD%AE%E8%88%87%E7%99%BC%E4%BD%88/" title=".NET 的建置與發佈"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">.NET 的建置與發佈</div></div><div class="info-2"><div class="info-item-1">從專案 SDK、目標框架與 Runtime 的責任分工開始，逐步拆解 Restore、Build、Run、Test、Publish，以及現代 .NET 與傳統 ASP.NET 的建置部署流程。</div></div></div></a><a class="pagination-related" href="/Mind/2026/11/14/Metrix-grafana-2/" title="Alert 設計"><img class="cover" src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/metric/grafana.png" onerror="onerror=null;src='/Mind/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">Alert 設計</div></div><div class="info-2"><div class="info-item-1">時間模型Interval、Min. Interval 與 MDRange、Instant 與狀態轉換Evaluation、Pending、Keep firing forNo data實際案例 1：MY Prod Cart-Service 的 Ingress 成功率 Alert實際案例 2 ：Shopping Service Exception Alert實際案例 3 ：Promotion Service Exception Alert 的 Range 與 Last .grafana-dusk{--gd-bg:#1b1925;--gd-panel:#252030;--gd-code:#111217;--gd-ink:#cbc8d5;--gd-title:#eeeaf4;--gd-muted:#aaa5b8;--gd-line:#554a62;--gd-link:#91b7ff;background:var(--gd-bg);color:var(--gd-ink);padding:28px;font:16px/1.85 'Segoe UI','PingFang TC','Micros...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="https://i.imgur.com/q4xr50n.png" onerror="this.onerror=null;this.src='/Mind/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Yo-Lin</div><div class="author-info-description"></div><div class="site-data"><a href="/Mind/archives/"><div class="headline">Articles</div><div class="length-num">74</div></a><a href="/Mind/tags/"><div class="headline">Tags</div><div class="length-num">7</div></a><a href="/Mind/categories/"><div class="headline">Categories</div><div class="length-num">14</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/CHI-KEKE"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/CHI-KEKE" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:chilly37647@gmail.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">世界上總會有一些溫暖的小角落</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">Pod 不需要保存長期金鑰，也能呼叫 AWS</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.1.</span> <span class="toc-text">IRSA 是什麼</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.2.</span> <span class="toc-text">Kubernetes 端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.3.</span> <span class="toc-text">AWS 端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">1.4.</span> <span class="toc-text">它不是 Kubernetes 的通用功能名稱</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">2.</span> <span class="toc-text">從 IAM Policy 到 Pod，四步完成授權</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.1.</span> <span class="toc-text">Node IAM Role 與 IRSA IAM Role 的邊界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.2.</span> <span class="toc-text">Node IAM Role</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.3.</span> <span class="toc-text">IRSA IAM Role</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">3.</span> <span class="toc-text">一個 ServiceAccount，可以被多個 Pod 共用</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">3.1.</span> <span class="toc-text">以服務為單位切分權限</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/AWS-AWS-S3/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497-pure/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="CVE-2026-111497"/></a><div class="content"><a class="title" href="/Mind/2026/12/06/Network-Safty-CVE-2026-111497/" title="CVE-2026-111497">CVE-2026-111497</a><time datetime="2026-12-06T06:29:00.000Z" title="Created 2026-12-06 14:29:00">2026-12-06</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/network/network-landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="Wi-Fi 連不上，帳戶真的被鎖了嗎？"/></a><div class="content"><a class="title" href="/Mind/2026/12/03/Network-Safty-wifi-failure/" title="Wi-Fi 連不上，帳戶真的被鎖了嗎？">Wi-Fi 連不上，帳戶真的被鎖了嗎？</a><time datetime="2026-12-03T03:23:00.000Z" title="Created 2026-12-03 11:23:00">2026-12-03</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget"><img src="https://pub-d7e550ef212547d888a6e01348459946.r2.dev/ethic/dotnet/landing.png" onerror="this.onerror=null;this.src='/Mind/img/404.jpg'" alt="old-framework-nuget"/></a><div class="content"><a class="title" href="/Mind/2026/11/23/dotnet-old-framework-nuget/" title="old-framework-nuget">old-framework-nuget</a><time datetime="2026-11-23T02:15:00.000Z" title="Created 2026-11-23 10:15:00">2026-11-23</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(https://raw.githubusercontent.com/CHI-KEKE/pics/refs/heads/main/Devops/k8s/k8s2.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2024 - 2026 By Yo-Lin</span></div><div class="footer_custom_text">What you'll find out there is boundless freedom !</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/Mind/js/utils.js?v=5.5.5-b1"></script><script src="/Mind/js/main.js?v=5.5.5-b1"></script><div class="js-pjax"><script>(() => {
   const parseViewBox = viewBox => {
     if (!viewBox) return null
     const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
